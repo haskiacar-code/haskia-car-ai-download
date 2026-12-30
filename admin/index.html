@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haskia Car AI – لوحة التحكّم</title>
+<meta name="claude:search" content="Web admin dashboard for a car-diagnostics app: user counts, paid and unpaid subscriptions, scan history per user and per car across garages, thumbs-down answers and problem reports. The owner opens a user to see every detail, record a payment, pause the account or send a password reset. Black, white and green, in Arabic, Hebrew and English.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;600;700&family=Inter:wght@800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#0d0d0d,#f2f4f3);--mut:light-dark(#5f6360,#a4a9a6);--card:light-dark(#f4f5f4,#171918);--line:light-dark(#e3e5e3,#2a2d2b);--g:#16B05A;--gs:light-dark(#e4f6ec,#0f2a1b);--r:light-dark(#c62828,#ff6b6b);--rs:light-dark(#fdecec,#2c1414);--y:light-dark(#b26a00,#ffc14d);--ys:light-dark(#fff4e0,#2b2210);--b:light-dark(#1d4ed8,#7aa7ff);--bs:light-dark(#e8efff,#141d33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic","IBM Plex Sans Hebrew",system-ui,sans-serif;overflow-x:clip}
+html[lang=he] body{font-family:"IBM Plex Sans Hebrew","IBM Plex Sans Arabic",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.scroll{overflow-x:auto}
+header{background:#0d0d0d;color:#fff}
+.bar{max-width:1240px;margin:auto;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font:900 22px/1 Inter,sans-serif;letter-spacing:-.5px;position:relative;direction:ltr}
+.logo::after{content:"";position:absolute;inset-inline:0;top:46%;height:4px;background:var(--g)}
+.logo small{font-weight:800;color:var(--g);margin-inline-start:4px}
+.bar h1{font-size:16px;font-weight:600;margin:0;color:#b9bdba}
+.sp{flex:1}
+.langs{display:flex;background:#1e201f;border-radius:999px;padding:3px}
+.langs button{border:0;background:none;color:#cfd3d0;border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
+.langs button[aria-pressed=true]{background:#fff;color:#0d0d0d;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.c-ok{background:var(--gs);color:light-dark(#11834a,#5fe19a)}.c-bad{background:var(--rs);color:var(--r)}.c-warn{background:var(--ys);color:var(--y)}.c-info{background:var(--bs);color:var(--b)}.c-mut{background:var(--card);color:var(--mut)}
+.demo{background:#1e201f;color:#9ff5c4}
+.hero{background:#0d0d0d;color:#fff;padding:6px 0 26px}
+.wrap{max-width:1240px;margin:auto;padding:0 20px}
+.hero h2{font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:10px 0 18px;font-weight:700}
+.hero h2 b{color:var(--g)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:#171918;border-radius:18px;padding:14px 16px}
+.kpi span{display:block;color:#a4a9a6;font-size:13px}
+.kpi b{font:900 32px/1.1 Inter,sans-serif;direction:ltr;display:inline-block}
+.kpi i{font-style:normal;font-size:13px;color:#9ff5c4;margin-inline-start:6px}
+.kpi.red i{color:#ff8a8e}
+.chart{margin-top:14px;background:#171918;border-radius:18px;padding:14px 16px}
+.chart h3{margin:0 0 10px;font-size:14px;color:#a4a9a6;font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:5px;height:110px}
+.bars div{flex:1;background:linear-gradient(#5fe19a,#16B05A);border-radius:6px 6px 2px 2px;position:relative;min-height:3px}
+.bars div span{position:absolute;bottom:100%;inset-inline:0;text-align:center;font-size:11px;color:#cfd3d0;direction:ltr}
+.days{display:flex;gap:5px;margin-top:6px}.days span{flex:1;text-align:center;font-size:11px;color:#7d827f;direction:ltr}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{border:0;background:none;padding:14px 14px 12px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;min-height:48px;white-space:nowrap}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--g)}
+nav.tabs .n{font-size:12px;background:var(--rs);color:var(--r);border-radius:999px;padding:1px 7px;margin-inline-start:6px}
+main{padding:18px 0 60px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.search{flex:1 1 240px;height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{border:1.5px solid var(--line);background:none;border-radius:999px;padding:7px 12px;font-size:14px;min-height:40px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table{width:100%;border-collapse:collapse}
+th{text-align:start;font-size:13px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--card)}
+.who b{display:block}.who small{color:var(--mut);font-size:13px}
+.num{direction:ltr;unicode-bidi:embed}
+.cnt{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700}
+.cnt svg{width:15px;height:15px}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.list{display:grid;gap:10px}
+.fb{background:var(--card);border-radius:18px;padding:14px 16px;display:grid;gap:8px}
+.fb .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fb q{display:block;quotes:none;color:var(--mut);font-size:14px;border-inline-start:3px solid var(--line);padding-inline-start:10px}
+.fb p{margin:0;font-weight:600}
+.btn{border:0;border-radius:12px;padding:9px 14px;font-weight:700;min-height:44px;background:var(--ink);color:var(--bg)}
+.btn.g{background:var(--g);color:#fff}.btn.o{background:none;border:1.5px solid var(--line);color:var(--ink)}.btn.r{background:var(--rs);color:var(--r)}
+.btn:disabled{opacity:.5;cursor:default}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.box{background:var(--card);border-radius:20px;padding:16px}
+.box h3{margin:0 0 10px;font-size:17px}
+.note{font-size:14px;color:var(--mut)}
+.drawer{position:fixed;inset:0;z-index:20;display:none}
+.drawer.open{display:block}
+.drawer .shade{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.drawer .panel{position:absolute;inset-block:0;inset-inline-end:0;width:min(560px,100%);background:var(--bg);overflow-y:auto;padding:18px 20px 40px;box-shadow:0 0 40px rgba(0,0,0,.3)}
+.ph{display:flex;align-items:flex-start;gap:10px}
+.ph h2{margin:0;font-size:24px;line-height:1.15}
+.ph .x{margin-inline-start:auto;border:0;background:var(--card);border-radius:12px;width:44px;height:44px;font-size:20px}
+.sec{margin-top:18px}
+.sec h3{font-size:14px;color:var(--mut);margin:0 0 8px;font-weight:600}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;background:var(--card);border-radius:16px;padding:14px}
+dt{color:var(--mut);font-size:14px}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.scan{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.scan time{color:var(--mut);font-size:13px;direction:ltr}
+.codes{display:flex;gap:5px;flex-wrap:wrap}
+.code{font:700 12px/1 ui-monospace,monospace;background:var(--ys);color:var(--y);border-radius:8px;padding:4px 7px;direction:ltr}
+.form{display:grid;gap:10px;background:var(--card);border-radius:16px;padding:14px}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.form input,.form select,.form textarea{height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.form textarea{height:80px;padding:10px 12px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.toast{position:fixed;bottom:20px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:#0d0d0d;color:#fff;border-radius:14px;padding:12px 18px;font-weight:600;z-index:30;opacity:0;transform:translateY(20px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.login{max-width:400px;margin:60px auto;padding:0 20px}
+.login .form{background:none;padding:0}
+.hidden{display:none!important}
+.prov{display:grid;gap:8px}
+.prov div{background:var(--bg);border-radius:14px;padding:10px 12px}
+.prov b{display:block}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}.row3{grid-template-columns:1fr}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="bar">
+  <span class="logo">Haskia<small>Car AI</small></span>
+  <h1 id="t-title">لوحة التحكّم</h1>
+  <span class="sp"></span>
+  <span id="demoChip" class="chip demo hidden">بيانات تجريبية</span>
+  <div class="langs" role="group" aria-label="Language">
+    <button data-lang="ar" aria-pressed="true">عربي</button><button data-lang="he" aria-pressed="false">עברית</button><button data-lang="en" aria-pressed="false">English</button>
+  </div>
+  <button id="logout" class="btn o hidden" style="color:#fff;border-color:#3a3d3b">خروج</button>
+</div></header>
+
+<section id="loginView" class="login hidden">
+  <h2 id="l-title">دخول المدير</h2>
+  <form id="loginForm" class="form">
+    <label><span id="l-email">الإيميل</span><input id="lEmail" type="email" autocomplete="email" required></label>
+    <label><span id="l-pass">كلمة السر</span><input id="lPass" type="password" autocomplete="current-password" required></label>
+    <p id="lErr" class="note" style="color:var(--r)"></p>
+    <button class="btn g" id="l-btn">دخول</button>
+  </form>
+</section>
+
+<section id="mfaView" class="login hidden">
+  <h2 id="m-title"></h2>
+  <form id="mfaForm" class="form">
+    <p id="m-help" class="note"></p>
+    <div id="m-qr" class="hidden" style="background:#fff;border-radius:14px;padding:12px;width:220px;margin-inline:auto"><img id="m-qrimg" alt="QR" width="196" height="196" style="display:block;width:196px;height:196px"></div>
+    <p id="m-secret" class="note num hidden" style="text-align:center;word-break:break-all"></p>
+    <label><span id="m-code"></span><input id="mCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+    <p id="mErr" class="note" style="color:var(--r)"></p>
+    <button class="btn g" id="m-btn"></button>
+  </form>
+</section>
+
+<div id="app" class="hidden">
+  <section class="hero"><div class="wrap">
+    <h2 id="headline"></h2>
+    <div class="kpis" id="kpis"></div>
+    <div class="chart"><h3 id="chartTitle"></h3><div class="bars" id="bars"></div><div class="days" id="days"></div></div>
+  </div></section>
+  <nav class="tabs"><div class="wrap" role="tablist" id="tabs"></div></nav>
+  <main class="wrap">
+    <section id="tab-users"></section>
+    <section id="tab-cars" class="hidden"></section>
+    <section id="tab-feedback" class="hidden"></section>
+    <section id="tab-pay" class="hidden"></section>
+  </main>
+</div>
+
+<div class="drawer" id="drawer" aria-hidden="true"><div class="shade" data-close></div><div class="panel" role="dialog" aria-modal="true" id="panel"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// Fill these two in to use real accounts (Supabase > Project Settings > API). Leave empty for sample data.
+window.HASKIA_CONFIG = window.HASKIA_CONFIG || { supabaseUrl: 'https://ruemhtbbpsqiywdwtxul.supabase.co', supabaseAnonKey: 'sb_publishable_hb8Yx7ADE2dEsw05dt6X1A_EaQOWH4E' };
+</script>
+<script>
+{
+const CFG = window.HASKIA_CONFIG;
+const LIVE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+const T = {
+  ar: { mfaTitle: 'التحقق بخطوتين', mfaNew: 'أول مرة بس: افتح تطبيق Google Authenticator على تلفونك، اكبس +، وصوّر الكود هاد. بعدين اكتب الـ6 أرقام اللي بيطلعوا.', mfaAsk: 'افتح Google Authenticator واكتب الـ6 أرقام تبعين Haskia Car AI.', mfaCode: 'الكود من التطبيق', mfaBtn: 'تأكيد', mfaBad: 'الكود مش صح أو خلص وقته. جرّب الكود الجديد.', pkg: 'الباقة', basic: 'Basic', plus: 'Plus', toPlus: 'حوّل لـ Plus', toBasic: 'حوّل لـ Basic', editT: 'تعديل المستخدم', newPass: 'كلمة سر جديدة (8 أحرف أو أكثر)', setPass: 'غيّر كلمة السر', newEmail: 'إيميل جديد', setEmail: 'غيّر الإيميل', saveInfo: 'احفظ التفاصيل', t_pass: 'كلمة السر تغيّرت', t_email: 'الإيميل تغيّر', t_short: 'كلمة السر لازم تكون 8 أحرف أو أكثر', idleOut: 'طلعت من اللوحة بعد 30 دقيقة بدون حركة.', title: 'لوحة التحكّم', demo: 'بيانات تجريبية', logout: 'خروج', lTitle: 'دخول المدير', email: 'الإيميل', pass: 'كلمة السر', enter: 'دخول', notAdmin: 'الحساب هذا مش مدير.', badLogin: 'الإيميل أو كلمة السر مش صح.',
+    headline: (n, u) => `عندك <b>${n}</b> مستخدمين، و<b>${u}</b> لسا ما دفعوا`, users: 'المستخدمين', newWeek: 'جداد هالأسبوع', paid: 'مدفوع', unpaid: 'مش مدفوع', trial: 'تجربة', cancelled: 'ملغي', blocked: 'موقّف', income: 'دخل هالشهر', down: 'لايك لتحت', reports: 'بلاغات مفتوحة', scans14: 'فحوصات آخر 14 يوم',
+    tUsers: 'المستخدمين', tCars: 'السيارات', cCar: 'السيارة', cGarages: 'كراجات', lastScan: 'آخر فحص', latestFaults: 'أعطال آخر فحص', carHistory: 'تاريخ السيارة بكل الكراجات', garage: 'الكراج', km: (n) => `${n} كم من آخر مسح للأعطال`, carSearch: 'دوّر برقم الشاصي أو الماركة', sharedNote: 'هاي السيارة انفحصت بأكثر من كراج. الكراجات بتشوف تاريخ الفحص والأعطال والقراءات بس، بدون اسم الكراج التاني أو معلومات الزبون. إنت كمدير بتشوف كل إشي.', tFb: 'الملاحظات والمشاكل', tPay: 'الدفع', search: 'دوّر بالاسم، البزنس، الإيميل أو التلفون', all: 'الكل', withIssues: 'عندهم مشاكل',
+    cName: 'الاسم والبزنس', cPhone: 'التلفون', cSub: 'الاشتراك', cScans: 'فحوصات', cIssues: 'مشاكل', cSeen: 'آخر دخول', none: 'ما في نتائج.',
+    details: 'التفاصيل', bizType: 'نوع البزنس', bizId: 'رقم البزنس', address: 'العنوان', biz: { garage: 'كراج ميكانيك', electric: 'كهرباء سيارات', diag: 'فحص وتشخيص', dealer: 'تجارة سيارات', private: 'صاحب سيارة', other: 'غير هيك' }, fullName: 'الاسم', business: 'البزنس', phone: 'التلفون', city: 'البلد', joined: 'سجّل', verified: 'الإيميل متأكّد', notVerified: 'الإيميل مش متأكّد', device: 'الجهاز', lang: 'اللغة',
+    subT: 'الاشتراك', until: 'لحد', trialUntil: 'التجربة لحد', recordPay: 'سجّل دفعة', amount: 'المبلغ (₪)', months: 'أشهر', method: 'طريقة الدفع', mManual: 'يدوي', mTransfer: 'تحويل بنكي', mBit: 'Bit', mCash: 'كاش', save: 'احفظ', markUnpaid: 'علّم مش مدفوع', extendTrial: 'مدّد التجربة 7 أيام', cancelSub: 'الغي الاشتراك',
+    control: 'التحكّم', block: 'وقّف الحساب', unblock: 'رجّع الحساب', makeAdmin: 'اعمله مدير', removeAdmin: 'شيل المدير', reset: 'ابعت إيميل تغيير كلمة السر', adminNote: 'ملاحظة إلك عن المستخدم (بس إنت بتشوفها)', saveNote: 'احفظ الملاحظة',
+    history: 'تاريخ الفحوصات', noScans: 'لسا ما عمل فحص.', noFaults: 'ما في أعطال', feedbackT: 'الملاحظات تبعته', logins: 'آخر دخولات', close: 'سكّر',
+    fbAll: 'الكل', fbDown: 'لايك لتحت', fbUp: 'لايك', fbReport: 'بلاغات', fbOpen: 'مفتوح', fbDone: 'تمّ', markDone: 'علّم تمّ', reopen: 'افتح من جديد', answer: 'جواب المساعد', about: 'عن العطل', noMsg: 'ما كتب إشي',
+    payTotal: 'دخل هالشهر', mYesh: 'יש חשבונית', docNo: 'رقم الإيصال', yeshTitle: 'الدفع عن طريق יש חשבונית', yeshSteps: ['بتكبس «اعمل رابط دفع» عند الكراج، وبتبعتله الرابط بالواتساب أو SMS.', 'الكراج بيدفع ببطاقة على صفحة יש חשבונית، وهي بتطلّع الإيصال وبتبعته لإيميله.', 'יש חשבונית بتخبّر السيرفر بنفس اللحظة: الدفعة بتنكتب هون والاشتراك بتجدّد لحاله.', 'مرّة باليوم السيرفر بيفحص كمان الإيصالات اللي انعملت بإيدك (تحويل، Bit) بيש חשבונית.'], payLink: 'اعمل رابط دفع', payLinkT: 'رابط دفع من יש חשבונית', payLinkNote: 'المبلغ حسب سعر الشهر اللي بتحطّه بالسيرفر.', linksT: 'روابط الدفع', lOpen: 'بستنى الدفع', lPaid: 'اندفع', lFailed: 'ما زبط', copy: 'انسخ الرابط', copied: 'انسخ الرابط', t_link: 'انعمل الرابط وانسخ', demoPaid: 'جرّب: الكراج دفع', monthlyNote: 'خصم شهري أوتوماتيكي ممكن كمان: الكراج بيحفظ البطاقة مرّة، ويש חשבונית بتخصم كل شهر وبتطلّع إيصال.', yeshDemo: 'مثال: آخر دفعة وصلت قبل 12 دقيقة', yeshNever: 'لسا ما انربط', syncNow: 'افحص هسّا', synced: 'خلص الفحص', payCount: 'دفعات هالشهر', owe: 'مين ما دفع', payments: 'الدفعات', date: 'التاريخ', user: 'المستخدم', cMethod: 'الطريقة', cAmount: 'المبلغ', cMonths: 'أشهر', provTitle: 'الدفع الأوتوماتيكي', provNote: 'دفعة كاش أو تحويل برّا יש חשבונית؟ سجّلها بإيدك من صفحة الكراج.',
+    t_saved: 'انحفظ', t_paid: 'انسجّلت الدفعة والاشتراك صار فعّال', t_reset: 'انبعت إيميل تغيير كلمة السر', t_blocked: 'الحساب توقّف', t_unblocked: 'الحساب رجع', t_err: 'صار خطأ، جرّب كمان مرة', ago: (m) => m < 60 ? `قبل ${m} د` : m < 1440 ? `قبل ${Math.round(m / 60)} س` : `قبل ${Math.round(m / 1440)} يوم`, never: 'لسا' },
+  he: { mfaTitle: 'אימות דו־שלבי', mfaNew: 'רק בפעם הראשונה: פתחו את Google Authenticator בטלפון, לחצו +, וסרקו את הקוד. אחר כך הקלידו את 6 הספרות שמופיעות.', mfaAsk: 'פתחו את Google Authenticator והקלידו את 6 הספרות של Haskia Car AI.', mfaCode: 'הקוד מהאפליקציה', mfaBtn: 'אישור', mfaBad: 'הקוד שגוי או שפג תוקפו. נסו את הקוד החדש.', pkg: 'חבילה', basic: 'Basic', plus: 'Plus', toPlus: 'העברה ל־Plus', toBasic: 'העברה ל־Basic', editT: 'עריכת משתמש', newPass: 'סיסמה חדשה (8 תווים לפחות)', setPass: 'שינוי סיסמה', newEmail: 'אימייל חדש', setEmail: 'שינוי אימייל', saveInfo: 'שמירת פרטים', t_pass: 'הסיסמה שונתה', t_email: 'האימייל שונה', t_short: 'הסיסמה צריכה 8 תווים לפחות', idleOut: 'יצאת מהלוח אחרי 30 דקות בלי פעילות.', title: 'לוח ניהול', demo: 'נתוני הדגמה', logout: 'יציאה', lTitle: 'כניסת מנהל', email: 'אימייל', pass: 'סיסמה', enter: 'כניסה', notAdmin: 'החשבון הזה לא מנהל.', badLogin: 'האימייל או הסיסמה לא נכונים.',
+    headline: (n, u) => `יש לך <b>${n}</b> משתמשים, ו־<b>${u}</b> עוד לא שילמו`, users: 'משתמשים', newWeek: 'חדשים השבוע', paid: 'שולם', unpaid: 'לא שולם', trial: 'ניסיון', cancelled: 'בוטל', blocked: 'מושהה', income: 'הכנסה החודש', down: 'דיסלייק', reports: 'דיווחים פתוחים', scans14: 'בדיקות ב־14 הימים האחרונים',
+    tUsers: 'משתמשים', tCars: 'רכבים', cCar: 'רכב', cGarages: 'מוסכים', lastScan: 'בדיקה אחרונה', latestFaults: 'תקלות בבדיקה האחרונה', carHistory: 'היסטוריית הרכב בכל המוסכים', garage: 'מוסך', km: (n) => `${n} ק״מ מאז מחיקת התקלות`, carSearch: 'חיפוש לפי מספר שלדה או יצרן', sharedNote: 'הרכב הזה נבדק ביותר ממוסך אחד. המוסכים רואים רק תאריך, תקלות וקריאות, בלי שם המוסך האחר ובלי פרטי הלקוח. אתה כמנהל רואה הכול.', tFb: 'משובים ובעיות', tPay: 'תשלומים', search: 'חיפוש לפי שם, עסק, אימייל או טלפון', all: 'הכול', withIssues: 'עם בעיות',
+    cName: 'שם ועסק', cPhone: 'טלפון', cSub: 'מנוי', cScans: 'בדיקות', cIssues: 'בעיות', cSeen: 'כניסה אחרונה', none: 'אין תוצאות.',
+    details: 'פרטים', bizType: 'סוג העסק', bizId: 'מספר עוסק', address: 'כתובת', biz: { garage: 'מוסך מכונאות', electric: 'חשמלאי רכב', diag: 'אבחון ובדיקות', dealer: 'סחר רכב', private: 'בעל רכב פרטי', other: 'אחר' }, fullName: 'שם', business: 'עסק', phone: 'טלפון', city: 'עיר', joined: 'נרשם', verified: 'אימייל מאומת', notVerified: 'אימייל לא מאומת', device: 'מכשיר', lang: 'שפה',
+    subT: 'מנוי', until: 'עד', trialUntil: 'ניסיון עד', recordPay: 'רישום תשלום', amount: 'סכום (₪)', months: 'חודשים', method: 'אמצעי תשלום', mManual: 'ידני', mTransfer: 'העברה בנקאית', mBit: 'Bit', mCash: 'מזומן', save: 'שמירה', markUnpaid: 'סימון כלא שולם', extendTrial: 'הארכת ניסיון ב־7 ימים', cancelSub: 'ביטול מנוי',
+    control: 'שליטה', block: 'השהיית חשבון', unblock: 'החזרת חשבון', makeAdmin: 'הפיכה למנהל', removeAdmin: 'הסרת מנהל', reset: 'שליחת מייל לאיפוס סיסמה', adminNote: 'הערה פרטית על המשתמש (רק אתה רואה)', saveNote: 'שמירת הערה',
+    history: 'היסטוריית בדיקות', noScans: 'עוד לא ביצע בדיקה.', noFaults: 'אין תקלות', feedbackT: 'המשובים שלו', logins: 'כניסות אחרונות', close: 'סגירה',
+    fbAll: 'הכול', fbDown: 'דיסלייק', fbUp: 'לייק', fbReport: 'דיווחים', fbOpen: 'פתוח', fbDone: 'טופל', markDone: 'סימון כטופל', reopen: 'פתיחה מחדש', answer: 'תשובת העוזר', about: 'על התקלה', noMsg: 'לא כתב כלום',
+    payTotal: 'הכנסה החודש', mYesh: 'יש חשבונית', docNo: 'מספר קבלה', yeshTitle: 'תשלום דרך יש חשבונית', yeshSteps: ['לוחצים «יצירת קישור תשלום» אצל המוסך ושולחים לו את הקישור בוואטסאפ או SMS.', 'המוסך משלם בכרטיס בעמוד של יש חשבונית, והיא מפיקה קבלה ושולחת למייל שלו.', 'יש חשבונית מודיעה לשרת באותו רגע: התשלום נרשם כאן והמנוי מתחדש לבד.', 'פעם ביום השרת בודק גם קבלות שהופקו ידנית (העברה, Bit) ביש חשבונית.'], payLink: 'יצירת קישור תשלום', payLinkT: 'קישור תשלום מיש חשבונית', payLinkNote: 'הסכום לפי מחיר החודש שמוגדר בשרת.', linksT: 'קישורי תשלום', lOpen: 'ממתין לתשלום', lPaid: 'שולם', lFailed: 'נכשל', copy: 'העתקת הקישור', copied: 'העתקת הקישור', t_link: 'הקישור נוצר והועתק', demoPaid: 'נסה: המוסך שילם', monthlyNote: 'אפשר גם חיוב חודשי אוטומטי: המוסך שומר כרטיס פעם אחת, ויש חשבונית מחייבת כל חודש ומפיקה קבלה.', yeshDemo: 'הדגמה: תשלום אחרון הגיע לפני 12 דקות', yeshNever: 'עוד לא מחובר', syncNow: 'בדיקה עכשיו', synced: 'הבדיקה הסתיימה', payCount: 'תשלומים החודש', owe: 'מי לא שילם', payments: 'תשלומים', date: 'תאריך', user: 'משתמש', cMethod: 'אמצעי', cAmount: 'סכום', cMonths: 'חודשים', provTitle: 'תשלום אוטומטי', provNote: 'תשלום במזומן או העברה מחוץ ליש חשבונית? רושמים ידנית בעמוד המוסך.',
+    t_saved: 'נשמר', t_paid: 'התשלום נרשם והמנוי פעיל', t_reset: 'נשלח מייל לאיפוס סיסמה', t_blocked: 'החשבון הושהה', t_unblocked: 'החשבון הוחזר', t_err: 'משהו השתבש, נסו שוב', ago: (m) => m < 60 ? `לפני ${m} ד׳` : m < 1440 ? `לפני ${Math.round(m / 60)} ש׳` : `לפני ${Math.round(m / 1440)} ימים`, never: 'עדיין לא' },
+  en: { mfaTitle: 'Two-step check', mfaNew: 'First time only: open Google Authenticator on your phone, tap +, and scan this code. Then type the 6 digits it shows.', mfaAsk: 'Open Google Authenticator and type the 6 digits for Haskia Car AI.', mfaCode: 'Code from the app', mfaBtn: 'Confirm', mfaBad: 'The code is wrong or expired. Try the new code.', pkg: 'Package', basic: 'Basic', plus: 'Plus', toPlus: 'Move to Plus', toBasic: 'Move to Basic', editT: 'Edit user', newPass: 'New password (8+ characters)', setPass: 'Change password', newEmail: 'New email', setEmail: 'Change email', saveInfo: 'Save details', t_pass: 'Password changed', t_email: 'Email changed', t_short: 'The password needs 8 or more characters', idleOut: 'Signed out after 30 minutes without activity.', title: 'Admin dashboard', demo: 'Sample data', logout: 'Sign out', lTitle: 'Admin sign-in', email: 'Email', pass: 'Password', enter: 'Sign in', notAdmin: 'This account is not an admin.', badLogin: 'Email or password is wrong.',
+    headline: (n, u) => `You have <b>${n}</b> users, and <b>${u}</b> haven't paid yet`, users: 'Users', newWeek: 'new this week', paid: 'Paid', unpaid: 'Not paid', trial: 'Trial', cancelled: 'Cancelled', blocked: 'Paused', income: 'Income this month', down: 'Thumbs down', reports: 'Open reports', scans14: 'Scans in the last 14 days',
+    tUsers: 'Users', tCars: 'Cars', cCar: 'Car', cGarages: 'Garages', lastScan: 'Last scan', latestFaults: 'Latest faults', carHistory: 'Car history across all garages', garage: 'Garage', km: (n) => `${n} km since faults were last cleared`, carSearch: 'Search by VIN or make', sharedNote: 'This car was scanned at more than one garage. Garages see only the date, faults and readings, never the other garage name or customer details. As admin you see everything.', tFb: 'Feedback & problems', tPay: 'Payments', search: 'Search by name, business, email or phone', all: 'All', withIssues: 'With problems',
+    cName: 'Name & business', cPhone: 'Phone', cSub: 'Subscription', cScans: 'Scans', cIssues: 'Problems', cSeen: 'Last seen', none: 'No results.',
+    details: 'Details', bizType: 'Business type', bizId: 'Business number', address: 'Address', biz: { garage: 'Mechanic garage', electric: 'Auto electrician', diag: 'Diagnostics', dealer: 'Car dealer', private: 'Car owner', other: 'Other' }, fullName: 'Name', business: 'Business', phone: 'Phone', city: 'City', joined: 'Joined', verified: 'Email confirmed', notVerified: 'Email not confirmed', device: 'Device', lang: 'Language',
+    subT: 'Subscription', until: 'until', trialUntil: 'Trial until', recordPay: 'Record a payment', amount: 'Amount (₪)', months: 'Months', method: 'Method', mManual: 'Manual', mTransfer: 'Bank transfer', mBit: 'Bit', mCash: 'Cash', save: 'Save', markUnpaid: 'Mark not paid', extendTrial: 'Extend trial 7 days', cancelSub: 'Cancel subscription',
+    control: 'Control', block: 'Pause account', unblock: 'Restore account', makeAdmin: 'Make admin', removeAdmin: 'Remove admin', reset: 'Send password reset email', adminNote: 'Private note about this user (only you see it)', saveNote: 'Save note',
+    history: 'Scan history', noScans: 'No scans yet.', noFaults: 'No faults', feedbackT: 'Their feedback', logins: 'Recent sign-ins', close: 'Close',
+    fbAll: 'All', fbDown: 'Thumbs down', fbUp: 'Thumbs up', fbReport: 'Reports', fbOpen: 'Open', fbDone: 'Done', markDone: 'Mark done', reopen: 'Reopen', answer: 'Assistant answer', about: 'About fault', noMsg: 'No message',
+    payTotal: 'Income this month', mYesh: 'Yesh Invoice', docNo: 'Receipt no.', yeshTitle: 'Payments through Yesh Invoice', yeshSteps: ['Press “Make payment link” on the garage and send it the link by WhatsApp or SMS.', 'The garage pays by card on the Yesh Invoice page, which issues the receipt and emails it.', 'Yesh Invoice tells the server at once: the payment is recorded here and the subscription renews.', 'Once a day the server also checks receipts issued by hand (transfer, Bit) in Yesh Invoice.'], payLink: 'Make payment link', payLinkT: 'Yesh Invoice payment link', payLinkNote: 'The amount follows the monthly price set on the server.', linksT: 'Payment links', lOpen: 'Waiting for payment', lPaid: 'Paid', lFailed: 'Failed', copy: 'Copy link', copied: 'Copy link', t_link: 'Link made and copied', demoPaid: 'Try: the garage paid', monthlyNote: 'Automatic monthly charging is possible too: the garage saves its card once, and Yesh Invoice charges each month and issues a receipt.', yeshDemo: 'Sample: last payment arrived 12 minutes ago', yeshNever: 'Not connected yet', syncNow: 'Check now', synced: 'Check finished', payCount: 'Payments this month', owe: "Who hasn't paid", payments: 'Payments', date: 'Date', user: 'User', cMethod: 'Method', cAmount: 'Amount', cMonths: 'Months', provTitle: 'Automatic payments', provNote: 'Cash or a transfer outside Yesh Invoice? Record it by hand on the garage page.',
+    t_saved: 'Saved', t_paid: 'Payment recorded and subscription active', t_reset: 'Password reset email sent', t_blocked: 'Account paused', t_unblocked: 'Account restored', t_err: 'Something went wrong, try again', ago: (m) => m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`, never: 'never' },
+};
+
+// ---------- state ----------
+const S = { lang: 'ar', tab: 'users', q: '', cq: '', filter: 'all', fbFilter: 'open', sel: null, selCar: null, data: null, yesh: '' };
+try { S.lang = localStorage.getItem('haskia.admin.lang') || 'ar'; } catch {}
+const t = () => T[S.lang];
+const now = Date.now();
+const D = 86400000;
+
+// ---------- sample data (marked as sample in the header) ----------
+function sample() {
+  const iso = (msAgo) => new Date(now - msAgo).toISOString();
+  const P = [
+    ['كراج عبد الله', 'عبد الله خطيب', 'abed.garage@example.com', '050-1234567', 'الناصرة', 'active', 40, 2 * 60e3, 'android', 'ar'],
+    ['מוסך מוטי', 'מוטי לוי', 'moti.cars@example.com', '052-7654321', 'חיפה', 'active', 22, 38 * 60e3, 'ios', 'he'],
+    ['سامي موتورز', 'سامي حداد', 'sami.motors@example.com', '054-1112233', 'أم الفحم', 'unpaid', 18, 3 * 3600e3, 'android', 'ar'],
+    ['כהן חשמל רכב', 'דני כהן', 'dan.k@example.com', '053-4445566', 'נתניה', 'trial', 5, 26 * 3600e3, 'ios', 'he'],
+    ['كراج النور', 'يوسف طه', 'yousef.t@example.com', '058-9998877', 'الطيبة', 'trial', 2, 2 * D, 'android', 'ar'],
+    ['Fast Fix Garage', 'Ali Masri', 'ali.fastfix@example.com', '050-3332211', 'Jaffa', 'active', 31, 5 * 3600e3, 'android', 'en'],
+    ['مركز حسن للسيارات', 'حسن عودة', 'hasan.center@example.com', '052-2223344', 'سخنين', 'unpaid', 9, 6 * D, 'android', 'ar'],
+    ['מוסך הצפון', 'אבי פרץ', 'avi.north@example.com', '054-6667788', 'כרמיאל', 'cancelled', 3, 20 * D, 'ios', 'he'],
+    ['كراج الأمل', 'محمد زعبي', 'm.zoabi@example.com', '050-7778899', 'الناصرة', 'active', 27, 50 * 60e3, 'android', 'ar'],
+    ['Auto Star', 'Rami Saleh', 'rami.autostar@example.com', '053-1231234', 'Haifa', 'trial', 1, 4 * 3600e3, 'ios', 'en'],
+  ];
+  const codes = ['P0302', 'P0171', 'P0420', 'P0442', 'P0455', 'U0100', 'P0128', 'P0300', 'P0101', 'C0035', 'B1000', 'P0500'];
+  const makes = ['BMW', 'Toyota', 'Hyundai', 'Kia', 'Volkswagen', 'Skoda', 'Mazda', 'Mercedes-Benz'];
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const users = P.map((p, i) => {
+    const joined = (10 + i * 9) * D;
+    const types = ['garage', 'garage', 'electric', 'electric', 'garage', 'diag', 'diag', 'garage', 'garage', 'dealer'];
+    return { id: 'u' + i, business_type: types[i], business_id: i % 3 === 2 ? '' : String(514000000 + i * 1234567).slice(0, 9), address: '', business_name: p[0], full_name: p[1], email: p[2], phone: p[3], city: p[4], sub_status: p[5], role: i === 0 ? 'user' : 'user', blocked: i === 7, email_confirmed: i !== 4,
+      created_at: iso(joined), last_seen: iso(p[7]), platform: p[8], lang: p[9], plan: 'monthly', trial_until: iso(joined - 14 * D),
+      paid_until: p[5] === 'active' ? new Date(now + (8 + i * 2) * D).toISOString() : p[5] === 'unpaid' ? iso(3 * D) : null, admin_note: '' };
+  });
+  users[3].trial_until = new Date(now + 9 * D).toISOString(); users[4].trial_until = new Date(now + 12 * D).toISOString(); users[9].trial_until = new Date(now + 13 * D).toISOString();
+  const scans = []; let id = 1;
+  const pool = [['WBA3A5C51CF256985', 'BMW'], ['JTDKB20U793512345', 'Toyota'], ['KMHDH41EX8U123456', 'Hyundai'], ['KNAFX411BA5123456', 'Kia'], ['WVWZZZ1KZ8W123456', 'Volkswagen'], ['TMBJJ7NE6J0123456', 'Skoda'], ['JM1BL1SF9A1123456', 'Mazda'], ['WDD2040011A123456', 'Mercedes-Benz'], ['1FTFW1ET5DFC10312', 'Ford'], ['VF1RFB00X51234567', 'Renault'], ['ZFA31200000123456', 'Fiat'], ['KND5N3AE0D7123456', 'Kia'], ['JN1TBNT30Z0123456', 'Nissan'], ['W0L0AHL4865123456', 'Opel']];
+  users.forEach((u, i) => { for (let k = 0; k < P[i][6]; k++) { const n = Math.floor(rnd() * 3); const c = []; for (let j = 0; j < n; j++) c.push(codes[Math.floor(rnd() * codes.length)]);
+    const car = pool[Math.floor(rnd() * pool.length)];
+    scans.push({ id: id++, user_id: u.id, codes: [...new Set(c)], car_make: car[1], vin: car[0], km_since_clear: Math.floor(rnd() * 15000), created_at: iso(Math.floor(rnd() * 400 * D)) }); } });
+  scans.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const feedback = [
+    { id: 1, user_id: 'u2', kind: 'down', code: 'P0420', answer: 'العطل P0420 معناه كفاءة الكتلايزر أقل من المطلوب...', message: 'قال لازم أغيّر الكتلايزر بس المشكلة كانت حسّاس الأكسجين', screen: 'chat', status: 'open', created_at: iso(3 * 3600e3) },
+    { id: 2, user_id: 'u1', kind: 'report', code: null, answer: null, message: 'האפליקציה לא מצאה את המתאם בפעם הראשונה, רק אחרי שכיביתי והדלקתי', screen: 'home', status: 'open', created_at: iso(9 * 3600e3) },
+    { id: 3, user_id: 'u5', kind: 'up', code: 'P0302', answer: 'P0302 يعني احتراق ناقص بالسلندر 2...', message: null, screen: 'chat', status: 'done', created_at: iso(30 * 3600e3) },
+    { id: 4, user_id: 'u3', kind: 'down', code: 'U0100', answer: 'U0100 فقدان الاتصال مع كمبيوتر المحرك...', message: null, screen: 'chat', status: 'open', created_at: iso(2 * D) },
+    { id: 5, user_id: 'u8', kind: 'report', code: null, answer: null, message: 'التقرير ما بيّن صور للقطعة', screen: 'report', status: 'open', created_at: iso(3 * D) },
+    { id: 6, user_id: 'u0', kind: 'up', code: 'P0171', answer: 'P0171 خليط فقير...', message: null, screen: 'chat', status: 'done', created_at: iso(4 * D) },
+  ];
+  const payments = [
+    { id: 7, user_id: 'u0', amount: 99, currency: 'ILS', method: 'yesh', doc_number: '40213', months: 1, created_at: iso(1 * D) },
+    { id: 6, user_id: 'u5', amount: 99, currency: 'ILS', method: 'yesh', doc_number: '40198', months: 1, created_at: iso(3 * D) },
+    { id: 1, user_id: 'u0', amount: 99, currency: 'ILS', method: 'transfer', months: 1, created_at: iso(5 * D) },
+    { id: 2, user_id: 'u1', amount: 99, currency: 'ILS', method: 'bit', months: 1, created_at: iso(8 * D) },
+    { id: 3, user_id: 'u5', amount: 270, currency: 'ILS', method: 'transfer', months: 3, created_at: iso(12 * D) },
+    { id: 4, user_id: 'u8', amount: 99, currency: 'ILS', method: 'cash', months: 1, created_at: iso(2 * D) },
+    { id: 5, user_id: 'u2', amount: 99, currency: 'ILS', method: 'bit', months: 1, created_at: iso(34 * D) },
+  ];
+  const logins = []; users.forEach((u, i) => { for (let k = 0; k < 4; k++) logins.push({ user_id: u.id, platform: u.platform, created_at: iso(P[i][7] + k * (0.7 + rnd()) * D) }); });
+  const links = [
+    { id: 'l3', user_id: 'u3', months: 1, amount: 99, status: 'open', url: 'https://user.yeshinvoice.co.il/paymentPage/sample-3', created_at: iso(5 * 3600000) },
+    { id: 'l2', user_id: 'u0', months: 1, amount: 99, status: 'paid', url: 'https://user.yeshinvoice.co.il/paymentPage/sample-2', created_at: iso(1 * D + 3600000), paid_at: iso(1 * D) },
+    { id: 'l1', user_id: 'u5', months: 1, amount: 99, status: 'paid', url: 'https://user.yeshinvoice.co.il/paymentPage/sample-1', created_at: iso(3 * D + 7200000), paid_at: iso(3 * D) },
+  ];
+  return { users, scans, feedback, payments, logins, links };
+}
+
+// ---------- data layer: sample data or Supabase ----------
+let sb = null;
+const api = {
+  async load() {
+    if (!LIVE) return sample();
+    const [u, s, f, p, l, k] = await Promise.all([
+      sb.from('profiles').select('*').order('last_seen', { ascending: false }).limit(1000),
+      sb.from('scans').select('*').order('created_at', { ascending: false }).limit(3000),
+      sb.from('feedback').select('*').order('created_at', { ascending: false }).limit(500),
+      sb.from('payments').select('*').order('created_at', { ascending: false }).limit(1000),
+      sb.from('logins').select('*').order('created_at', { ascending: false }).limit(2000),
+      sb.from('pay_links').select('*').order('created_at', { ascending: false }).limit(200),
+    ]);
+    for (const r of [u, s, f, p, l]) if (r.error) throw r.error;
+    const au = await sb.functions.invoke('admin-api', { body: { action: 'auth_list' } }).then((r) => r.data?.users || {}).catch(() => ({}));
+    return { users: u.data.map((x) => ({ ...x, email_confirmed: au[x.id] ? au[x.id].confirmed : true })), scans: s.data, feedback: f.data, payments: p.data, logins: l.data, links: k.error ? [] : k.data };
+  },
+  async updateUser(id, patch) { if (LIVE) { const { error } = await sb.from('profiles').update(patch).eq('id', id); if (error) throw error; } Object.assign(S.data.users.find((u) => u.id === id), patch); },
+  async addPayment(row) { let r = { ...row, id: Date.now(), created_at: new Date().toISOString() }; if (LIVE) { const { data, error } = await sb.from('payments').insert(row).select().single(); if (error) throw error; r = data; } S.data.payments.unshift(r); },
+  async setFeedback(id, status) { if (LIVE) { const { error } = await sb.from('feedback').update({ status }).eq('id', id); if (error) throw error; } S.data.feedback.find((f) => f.id === id).status = status; },
+  async makeLink(userId, months) {
+    let r;
+    if (LIVE) {
+      const { data, error } = await sb.functions.invoke('yesh-pay', { body: { userId, months } });
+      if (error || !data?.url) throw error || new Error('no link');
+      r = { id: data.id, user_id: userId, months, amount: data.amount, status: 'open', url: data.url, created_at: new Date().toISOString() };
+    } else {
+      const id = 'l' + Date.now();
+      r = { id, user_id: userId, months, amount: 99 * months, status: 'open', url: 'https://user.yeshinvoice.co.il/paymentPage/sample-' + id.slice(-5), created_at: new Date().toISOString() };
+    }
+    S.data.links.unshift(r);
+    return r;
+  },
+  // Sample mode only: what the server does when Yesh Invoice reports the payment.
+  async demoPaid(linkId) {
+    const k = S.data.links.find((v) => v.id === linkId); if (!k || k.status === 'paid') return;
+    const u = S.data.users.find((v) => v.id === k.user_id);
+    k.status = 'paid'; k.paid_at = new Date().toISOString();
+    S.data.payments.unshift({ id: Date.now(), user_id: k.user_id, amount: k.amount, currency: 'ILS', method: 'yesh', months: k.months, doc_number: String(40220 + S.data.payments.length), created_at: k.paid_at });
+    const base = Math.max(now, Date.parse(u.paid_until || 0) || 0);
+    Object.assign(u, { sub_status: 'active', paid_until: new Date(base + k.months * 30 * D).toISOString() });
+    S.yesh = t().ago(1);
+  },
+  async admin(body) { const { data, error } = await sb.functions.invoke('admin-api', { body }); if (error || !data?.ok) throw error || new Error(data?.error || 'failed'); },
+  async sendReset(email) { if (LIVE) { const { error } = await sb.auth.resetPasswordForEmail(email); if (error) throw error; } },
+};
+
+// ---------- helpers ----------
+const mins = (iso) => Math.max(1, Math.round((now - Date.parse(iso)) / 60000));
+const ago = (iso) => (iso ? t().ago(mins(iso)) : t().never);
+const day = (iso) => (iso ? new Date(iso).toLocaleDateString(S.lang === 'en' ? 'en-GB' : S.lang === 'he' ? 'he-IL' : 'ar-EG-u-nu-latn', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+const thisMonth = (iso) => { const d = new Date(iso), n = new Date(); return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(); };
+function status(u) {
+  if (u.blocked) return 'blocked';
+  if (u.sub_status === 'active' && u.paid_until && Date.parse(u.paid_until) < now) return 'unpaid';
+  if (u.sub_status === 'trial' && u.trial_until && Date.parse(u.trial_until) < now) return 'unpaid';
+  return u.sub_status;
+}
+const CHIP = { active: 'c-ok', trial: 'c-info', unpaid: 'c-bad', cancelled: 'c-mut', blocked: 'c-warn' };
+const LBL = (s) => ({ active: t().paid, trial: t().trial, unpaid: t().unpaid, cancelled: t().cancelled, blocked: t().blocked })[s];
+const chip = (s) => `<span class="chip ${CHIP[s]}">${esc(LBL(s))}</span>`;
+const pkgChip = (u) => `<span class="chip ${u.package === 'plus' ? 'c-ok' : 'c-mut'}">${esc(u.package === 'plus' ? t().plus : t().basic)}</span>`;
+const ICON = {
+  down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V3H3v11h4zm2-11h8.3a2 2 0 0 1 2 1.6l1.4 7A2 2 0 0 1 18.7 14H14v4.5a2.5 2.5 0 0 1-2.5 2.5L9 14V3z" fill="currentColor"/></svg>',
+  up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H3V10h4zm2 11h8.3a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 18.7 10H14V5.5A2.5 2.5 0 0 0 11.5 3L9 10v11z" fill="currentColor"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+const issues = (id) => {
+  const f = S.data.feedback.filter((x) => x.user_id === id);
+  return { down: f.filter((x) => x.kind === 'down').length, rep: f.filter((x) => x.kind === 'report' && x.status === 'open').length };
+};
+const userOf = (id) => S.data.users.find((u) => u.id === id) || { full_name: '?', business_name: '' };
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2400); }
+async function act(fn, ok) { try { await fn(); if (ok) toast(ok); render(); } catch (e) { console.error(e); toast(t().t_err); } }
+
+// ---------- render ----------
+function renderStatic() {
+  document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === 'en' ? 'ltr' : 'rtl';
+  document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === S.lang));
+  const x = t();
+  $('#t-title').textContent = x.title; $('#demoChip').textContent = x.demo; $('#logout').textContent = x.logout;
+  $('#l-title').textContent = x.lTitle; $('#l-email').textContent = x.email; $('#l-pass').textContent = x.pass; $('#l-btn').textContent = x.enter;
+}
+function renderTop() {
+  const x = t(), d = S.data, st = d.users.map(status);
+  const count = (k) => st.filter((s) => s === k).length;
+  const income = d.payments.filter((p) => thisMonth(p.created_at)).reduce((a, p) => a + Number(p.amount), 0);
+  const fresh = d.users.filter((u) => now - Date.parse(u.created_at) < 7 * D).length;
+  const down = d.feedback.filter((f) => f.kind === 'down' && f.status === 'open').length;
+  const rep = d.feedback.filter((f) => f.kind === 'report' && f.status === 'open').length;
+  $('#headline').innerHTML = x.headline(d.users.length, count('unpaid'));
+  const k = [[x.users, d.users.length, fresh ? `+${fresh} ${x.newWeek}` : ''], [x.paid, count('active'), ''], [x.unpaid, count('unpaid'), '', 'red'], [x.trial, count('trial'), ''], [x.income, '₪' + income.toLocaleString('en'), ''], [x.down, down, '', 'red'], [x.reports, rep, '', 'red']];
+  $('#kpis').innerHTML = k.map(([l, v, sub, cls]) => `<div class="kpi ${cls || ''}"><span>${esc(l)}</span><b>${esc(v)}</b>${sub ? `<i>${esc(sub)}</i>` : ''}</div>`).join('');
+  $('#chartTitle').textContent = x.scans14;
+  const days = [...Array(14)].map((_, i) => { const s = new Date(now - (13 - i) * D); s.setHours(0, 0, 0, 0); return s; });
+  const per = days.map((s) => d.scans.filter((c) => { const t0 = Date.parse(c.created_at); return t0 >= +s && t0 < +s + D; }).length);
+  const mx = Math.max(1, ...per);
+  $('#bars').innerHTML = per.map((n) => `<div style="height:${Math.max(3, (n / mx) * 100)}%"><span>${n || ''}</span></div>`).join('');
+  $('#days').innerHTML = days.map((s) => `<span>${s.getDate()}/${s.getMonth() + 1}</span>`).join('');
+  const open = down + rep;
+  $('#tabs').innerHTML = [['users', x.tUsers], ['cars', x.tCars], ['feedback', x.tFb, open], ['pay', x.tPay, count('unpaid')]].map(([id, l, n]) => `<button role="tab" data-tab="${id}" aria-selected="${S.tab === id}">${esc(l)}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('');
+  ['users', 'cars', 'feedback', 'pay'].forEach((id) => $('#tab-' + id).classList.toggle('hidden', S.tab !== id));
+}
+function renderUsers() {
+  const x = t(), q = S.q.trim().toLowerCase();
+  const F = [['all', x.all], ['active', x.paid], ['trial', x.trial], ['unpaid', x.unpaid], ['blocked', x.blocked], ['issues', x.withIssues]];
+  const list = S.data.users.filter((u) => {
+    if (q && ![u.full_name, u.business_name, u.email, u.phone, u.city].join(' ').toLowerCase().includes(q)) return false;
+    if (S.filter === 'issues') { const i = issues(u.id); return i.down + i.rep > 0; }
+    return S.filter === 'all' || status(u) === S.filter;
+  });
+  const rows = list.map((u) => { const i = issues(u.id), n = S.data.scans.filter((s) => s.user_id === u.id).length;
+    return `<tr data-user="${esc(u.id)}" tabindex="0"><td class="who"><b>${esc(u.full_name)}</b><small>${esc(u.business_name)} · ${esc(x.biz[u.business_type] || '')} · ${esc(u.city)}</small></td><td><span class="num">${esc(u.phone)}</span></td><td>${chip(status(u))} ${pkgChip(u)}${u.role === 'admin' ? ' <span class="chip c-mut">admin</span>' : ''}</td><td><b class="num">${n}</b></td><td>${i.down ? `<span class="cnt" style="color:var(--r)">${ICON.down}${i.down}</span> ` : ''}${i.rep ? `<span class="cnt" style="color:var(--y)">${ICON.flag}${i.rep}</span>` : ''}</td><td>${esc(ago(u.last_seen))}</td></tr>`; }).join('');
+  $('#tab-users').innerHTML = `<div class="tools"><input id="q" class="search" type="search" placeholder="${esc(x.search)}" aria-label="${esc(x.search)}" value="${esc(S.q)}"><div class="filters" role="group">${F.map(([id, l]) => `<button data-filter="${id}" aria-pressed="${S.filter === id}">${esc(l)}</button>`).join('')}</div></div>
+  ${list.length ? `<table class="stack"><thead><tr><th>${esc(x.cName)}</th><th>${esc(x.cPhone)}</th><th>${esc(x.cSub)}</th><th>${esc(x.cScans)}</th><th>${esc(x.cIssues)}</th><th>${esc(x.cSeen)}</th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="empty">${esc(x.none)}</p>`}`;
+}
+function cars() {
+  const m = {};
+  for (const sc of S.data.scans) { if (!sc.vin) continue; const c = m[sc.vin] || (m[sc.vin] = { vin: sc.vin, make: sc.car_make, scans: [], garages: new Set() }); c.scans.push(sc); c.garages.add(sc.user_id); }
+  return Object.values(m).map((c) => ({ ...c, scans: c.scans.sort((a, b) => b.created_at.localeCompare(a.created_at)) })).sort((a, b) => b.scans[0].created_at.localeCompare(a.scans[0].created_at));
+}
+const codesHtml = (list) => (list.length ? list.map((c) => `<span class="code">${esc(c)}</span>`).join('') : `<span class="chip c-ok">${esc(t().noFaults)}</span>`);
+function renderCars() {
+  const x = t(), q = S.cq.trim().toLowerCase();
+  const list = cars().filter((c) => !q || (c.vin + ' ' + c.make).toLowerCase().includes(q));
+  $('#tab-cars').innerHTML = `<div class="tools"><input id="cq" class="search" type="search" placeholder="${esc(x.carSearch)}" aria-label="${esc(x.carSearch)}" value="${esc(S.cq)}"></div>
+  ${list.length ? `<table class="stack"><thead><tr><th>${esc(x.cCar)}</th><th>${esc(x.cScans)}</th><th>${esc(x.cGarages)}</th><th>${esc(x.lastScan)}</th><th>${esc(x.latestFaults)}</th></tr></thead><tbody>${list.map((c) => `<tr data-car="${esc(c.vin)}" tabindex="0"><td class="who"><b>${esc(c.make || '—')}</b><small class="num">${esc(c.vin)}</small></td><td class="num"><b>${c.scans.length}</b></td><td>${c.garages.size > 1 ? `<span class="chip c-info">${c.garages.size}</span>` : '1'}</td><td>${esc(ago(c.scans[0].created_at))}</td><td><div class="codes">${codesHtml(c.scans[0].codes)}</div></td></tr>`).join('')}</tbody></table>` : `<p class="empty">${esc(x.none)}</p>`}`;
+}
+function fbCard(f, withUser = true) {
+  const x = t(), u = userOf(f.user_id);
+  const kind = f.kind === 'down' ? `<span class="chip c-bad">${ICON.down.replace('<svg', '<svg width="14" height="14"')}${esc(x.fbDown)}</span>` : f.kind === 'up' ? `<span class="chip c-ok">${ICON.up.replace('<svg', '<svg width="14" height="14"')}${esc(x.fbUp)}</span>` : `<span class="chip c-warn">${ICON.flag.replace('<svg', '<svg width="14" height="14"')}${esc(x.fbReport)}</span>`;
+  return `<div class="fb"><div class="top">${kind}${f.code ? `<span class="code">${esc(f.code)}</span>` : ''}${withUser ? `<button class="btn o" data-user="${esc(f.user_id)}" style="min-height:34px;padding:4px 10px">${esc(u.full_name)} · ${esc(u.business_name)}</button>` : ''}<span class="sp"></span><small class="note">${esc(ago(f.created_at))}</small></div>
+  <p>${f.message ? esc(f.message) : `<span class="note">${esc(x.noMsg)}</span>`}</p>${f.answer ? `<q><b>${esc(x.answer)}:</b> ${esc(f.answer)}</q>` : ''}
+  ${f.kind !== 'up' ? `<div class="acts">${f.status === 'open' ? `<button class="btn g" data-fb="${f.id}" data-st="done">${esc(x.markDone)}</button>` : `<span class="chip c-ok">${esc(x.fbDone)}</span><button class="btn o" data-fb="${f.id}" data-st="open">${esc(x.reopen)}</button>`}</div>` : ''}</div>`;
+}
+function renderFeedback() {
+  const x = t();
+  const F = [['open', x.fbOpen], ['down', x.fbDown], ['report', x.fbReport], ['up', x.fbUp], ['all', x.fbAll]];
+  const list = S.data.feedback.filter((f) => S.fbFilter === 'all' || (S.fbFilter === 'open' ? f.status === 'open' && f.kind !== 'up' : f.kind === S.fbFilter));
+  $('#tab-feedback').innerHTML = `<div class="tools"><div class="filters" role="group">${F.map(([id, l]) => `<button data-fbf="${id}" aria-pressed="${S.fbFilter === id}">${esc(l)}</button>`).join('')}</div></div><div class="list">${list.map((f) => fbCard(f)).join('') || `<p class="empty">${esc(x.none)}</p>`}</div>`;
+}
+function renderPay() {
+  const x = t(), d = S.data, m = d.payments.filter((p) => thisMonth(p.created_at));
+  const owe = d.users.filter((u) => status(u) === 'unpaid');
+  const meth = (k) => ({ manual: x.mManual, transfer: x.mTransfer, bit: x.mBit, cash: x.mCash, yesh: x.mYesh })[k] || k;
+  $('#tab-pay').innerHTML = `<div class="two"><div class="box"><h3>${esc(x.owe)} (${owe.length})</h3>${owe.map((u) => `<div class="scan" style="grid-template-columns:1fr auto;align-items:center"><div class="who"><b>${esc(u.full_name)}</b><small>${esc(u.business_name)} · <span class="num">${esc(u.phone)}</span></small></div><button class="btn g" data-user="${esc(u.id)}" data-pay="1">${esc(x.recordPay)}</button></div>`).join('') || `<p class="note">${esc(x.none)}</p>`}</div>
+  <div class="box"><h3>${esc(x.yeshTitle)}</h3><ol class="note" style="margin:0 0 10px;padding-inline-start:20px">${x.yeshSteps.map((l) => `<li>${esc(l)}</li>`).join('')}</ol><div class="acts" style="align-items:center"><span class="chip ${S.yesh ? 'c-ok' : 'c-mut'}">${esc(S.yesh || x.yeshNever)}</span><button class="btn o" data-sync="1">${esc(x.syncNow)}</button></div><p class="note" style="margin-top:10px">${esc(x.monthlyNote)}</p><p class="note">${esc(x.provNote)}</p>${(S.data.links || []).length ? `<h3 style="margin:14px 0 6px;font-size:15px">${esc(x.linksT)}</h3>${S.data.links.slice(0, 5).map((k) => linkRow(k, true)).join('')}` : ''}<div class="kpis" style="margin-top:10px"><div class="kpi" style="background:var(--bg)"><span style="color:var(--mut)">${esc(x.payTotal)}</span><b>₪${m.reduce((a, p) => a + Number(p.amount), 0).toLocaleString('en')}</b></div><div class="kpi" style="background:var(--bg)"><span style="color:var(--mut)">${esc(x.payCount)}</span><b>${m.length}</b></div></div></div></div>
+  <h3 style="margin:22px 0 8px">${esc(x.payments)}</h3><table class="stack"><thead><tr><th>${esc(x.date)}</th><th>${esc(x.user)}</th><th>${esc(x.cAmount)}</th><th>${esc(x.cMonths)}</th><th>${esc(x.cMethod)}</th><th>${esc(x.docNo)}</th></tr></thead><tbody>${d.payments.map((p) => { const u = userOf(p.user_id); return `<tr data-user="${esc(p.user_id)}"><td>${esc(day(p.created_at))}</td><td class="who"><b>${esc(u.full_name)}</b><small>${esc(u.business_name)}</small></td><td><b class="num">₪${esc(p.amount)}</b></td><td class="num">${esc(p.months)}</td><td>${p.method === 'yesh' ? `<span class="chip c-info">${esc(meth(p.method))}</span>` : esc(meth(p.method))}</td><td class="num">${esc(p.doc_number || '')}</td></tr>`; }).join('')}</tbody></table>`;
+}
+const LCHIP = { open: 'c-warn', paid: 'c-ok', failed: 'c-bad' };
+function linkRow(k, withUser) {
+  const x = t(), u = userOf(k.user_id);
+  const lbl = { open: x.lOpen, paid: x.lPaid, failed: x.lFailed }[k.status];
+  return `<div class="scan" style="grid-template-columns:1fr auto;align-items:center"><div class="who">${withUser ? `<b>${esc(u.business_name || u.full_name)}</b>` : ''}<small><span class="num">₪${esc(k.amount)}</span> · ${esc(k.months)} ${esc(x.months)} · ${esc(ago(k.created_at))}</small></div><div class="acts" style="align-items:center"><span class="chip ${LCHIP[k.status]}">${esc(lbl)}</span>${k.status === 'open' && k.url ? `<button class="btn o" data-copy="${esc(k.id)}" style="min-height:32px;padding:3px 10px;font-size:13px">${esc(x.copy)}</button>${LIVE ? '' : `<button class="btn g" data-demopaid="${esc(k.id)}" style="min-height:32px;padding:3px 10px;font-size:13px">${esc(x.demoPaid)}</button>`}` : ''}</div></div>`;
+}
+function renderCarDrawer() {
+  const x = t(), c = cars().find((v) => v.vin === S.selCar); if (!c) { S.selCar = null; return renderDrawer(); }
+  $('#panel').innerHTML = `<div class="ph"><div><h2>${esc(c.make || '—')}</h2><p class="note num" style="margin:4px 0 8px">${esc(c.vin)}</p><span class="chip c-info">${c.garages.size} ${esc(x.cGarages)}</span> <span class="chip c-mut">${c.scans.length} ${esc(x.cScans)}</span></div><button class="x" data-close aria-label="${esc(x.close)}">×</button></div>
+  ${c.garages.size > 1 ? `<p class="note" style="background:var(--card);border-radius:14px;padding:10px 12px;margin-top:14px">${esc(x.sharedNote)}</p>` : ''}
+  <div class="sec"><h3>${esc(x.carHistory)}</h3>${c.scans.map((sc) => { const u = userOf(sc.user_id); return `<div class="scan"><time>${esc(day(sc.created_at))}</time><div><button class="btn o" data-user="${esc(sc.user_id)}" style="min-height:32px;padding:3px 10px;font-size:13px">${esc(u.business_name || u.full_name)}</button>${sc.km_since_clear != null ? ` <small class="note">${esc(x.km(Number(sc.km_since_clear).toLocaleString('en')))}</small>` : ''}<div class="codes" style="margin-top:6px">${codesHtml(sc.codes)}</div></div></div>`; }).join('')}</div>`;
+}
+function renderDrawer() {
+  const dr = $('#drawer');
+  if (S.selCar && !S.sel) { renderCarDrawer(); if (!dr.classList.contains('open')) { dr.classList.add('open'); dr.setAttribute('aria-hidden', 'false'); $('#panel').scrollTop = 0; } return; }
+  if (!S.sel) { dr.classList.remove('open'); dr.setAttribute('aria-hidden', 'true'); return; }
+  const x = t(), u = S.data.users.find((v) => v.id === S.sel); if (!u) { S.sel = null; return renderDrawer(); }
+  const st = status(u), scans = S.data.scans.filter((s) => s.user_id === u.id), fb = S.data.feedback.filter((f) => f.user_id === u.id), lg = S.data.logins.filter((l) => l.user_id === u.id).slice(0, 5);
+  const subLine = st === 'trial' ? `${x.trialUntil} ${day(u.trial_until)}` : u.paid_until ? `${x.until} ${day(u.paid_until)}` : '';
+  $('#panel').innerHTML = `<div class="ph"><div><h2>${esc(u.full_name)}</h2><p class="note" style="margin:4px 0 8px">${esc(u.business_name)} · ${esc(u.city)}</p>${chip(st)} ${u.role === 'admin' ? '<span class="chip c-mut">admin</span>' : ''}</div><button class="x" data-close aria-label="${esc(x.close)}">×</button></div>
+  <div class="sec"><h3>${esc(x.details)}</h3><dl><dt>${esc(x.email)}</dt><dd><span class="num">${esc(u.email)}</span> ${u.email_confirmed ? `<span class="chip c-ok">${esc(x.verified)}</span>` : `<span class="chip c-warn">${esc(x.notVerified)}</span>`}</dd><dt>${esc(x.phone)}</dt><dd class="num">${esc(u.phone)}</dd><dt>${esc(x.bizType)}</dt><dd>${esc(x.biz[u.business_type] || u.business_type || '—')}</dd><dt>${esc(x.bizId)}</dt><dd class="num">${esc(u.business_id || '—')}</dd><dt>${esc(x.city)}</dt><dd>${esc(u.city)}</dd><dt>${esc(x.address)}</dt><dd>${esc(u.address || '—')}</dd><dt>${esc(x.joined)}</dt><dd>${esc(day(u.created_at))}</dd><dt>${esc(x.cSeen)}</dt><dd>${esc(ago(u.last_seen))}</dd><dt>${esc(x.device)}</dt><dd>${esc(u.platform || '—')} · ${esc(u.lang)}</dd></dl></div>
+  <div class="sec"><h3>${esc(x.subT)} ${subLine ? '· ' + esc(subLine) : ''}</h3><form class="form" id="payForm"><b>${esc(x.recordPay)}</b><div class="row3"><label>${esc(x.amount)}<input id="pAmount" type="number" min="0" step="1" value="99" inputmode="numeric"></label><label>${esc(x.months)}<input id="pMonths" type="number" min="1" max="24" value="1" inputmode="numeric"></label><label>${esc(x.method)}<select id="pMethod"><option value="transfer">${esc(x.mTransfer)}</option><option value="bit">${esc(x.mBit)}</option><option value="cash">${esc(x.mCash)}</option><option value="manual">${esc(x.mManual)}</option></select></label></div><button class="btn g">${esc(x.save)}</button></form>
+  <div class="acts" style="margin-top:8px"><button class="btn o" data-do="unpaid">${esc(x.markUnpaid)}</button><button class="btn o" data-do="trial">${esc(x.extendTrial)}</button><button class="btn o" data-do="cancel">${esc(x.cancelSub)}</button></div>
+  <form class="form" id="linkForm" style="margin-top:12px"><b>${esc(x.payLinkT)}</b><div class="row3"><label>${esc(x.months)}<select id="lMonths"><option>1</option><option>3</option><option>6</option><option>12</option></select></label></div><button class="btn g">${esc(x.payLink)}</button><p class="note" style="margin:0">${esc(x.payLinkNote)}</p></form>
+  ${(S.data.links || []).filter((k) => k.user_id === u.id).slice(0, 3).map((k) => linkRow(k, false)).join('')}</div>
+  <div class="sec"><h3>${esc(x.pkg)}: ${pkgChip(u)}</h3><div class="acts"><button class="btn o" data-do="pkg">${esc(u.package === 'plus' ? x.toBasic : x.toPlus)}</button></div></div>
+  <div class="sec"><h3>${esc(x.editT)}</h3>
+  <form class="form" id="infoForm"><div class="row3"><label>${esc(x.fullName)}<input id="eName" value="${esc(u.full_name)}"></label><label>${esc(x.business)}<input id="eBiz" value="${esc(u.business_name)}"></label><label>${esc(x.phone)}<input id="ePhone" value="${esc(u.phone)}" inputmode="tel"></label><label>${esc(x.city)}<input id="eCity" value="${esc(u.city)}"></label></div><button class="btn">${esc(x.saveInfo)}</button></form>
+  <form class="form" id="emailForm" style="margin-top:10px"><label>${esc(x.newEmail)}<input id="eEmail" type="email" value="${esc(u.email)}" autocomplete="off"></label><button class="btn o">${esc(x.setEmail)}</button></form>
+  <form class="form" id="passForm" style="margin-top:10px"><label>${esc(x.newPass)}<input id="ePass" type="password" minlength="8" autocomplete="new-password"></label><button class="btn o">${esc(x.setPass)}</button></form></div>
+  <div class="sec"><h3>${esc(x.control)}</h3><div class="acts">${u.blocked ? `<button class="btn g" data-do="unblock">${esc(x.unblock)}</button>` : `<button class="btn r" data-do="block">${esc(x.block)}</button>`}<button class="btn o" data-do="reset">${esc(x.reset)}</button><button class="btn o" data-do="admin">${esc(u.role === 'admin' ? x.removeAdmin : x.makeAdmin)}</button></div>
+  <form class="form" id="noteForm" style="margin-top:10px"><label>${esc(x.adminNote)}<textarea id="aNote">${esc(u.admin_note)}</textarea></label><button class="btn">${esc(x.saveNote)}</button></form></div>
+  <div class="sec"><h3>${esc(x.history)} (${scans.length})</h3>${scans.slice(0, 30).map((s) => `<div class="scan"><time>${esc(day(s.created_at))}</time><div><button class="btn o" data-car="${esc(s.vin || '')}" style="min-height:30px;padding:2px 8px;font-size:13px">${esc(s.car_make || '—')}</button> <small class="note num">${esc(s.vin || '')}</small><div class="codes" style="margin-top:4px">${s.codes.length ? s.codes.map((c) => `<span class="code">${esc(c)}</span>`).join('') : `<span class="chip c-ok">${esc(x.noFaults)}</span>`}</div></div></div>`).join('') || `<p class="note">${esc(x.noScans)}</p>`}</div>
+  <div class="sec"><h3>${esc(x.feedbackT)} (${fb.length})</h3><div class="list">${fb.map((f) => fbCard(f, false)).join('') || `<p class="note">${esc(x.none)}</p>`}</div></div>
+  <div class="sec"><h3>${esc(x.logins)}</h3>${lg.map((l) => `<div class="scan"><time>${esc(day(l.created_at))}</time><span>${esc(l.platform || '')} · ${esc(ago(l.created_at))}</span></div>`).join('') || `<p class="note">—</p>`}</div>`;
+  if (!dr.classList.contains('open')) { dr.classList.add('open'); dr.setAttribute('aria-hidden', 'false'); $('#panel').scrollTop = 0; }
+}
+function render() {
+  renderStatic();
+  if (!S.data) return;
+  const fid = ['q', 'cq'].includes(document.activeElement?.id) ? document.activeElement.id : null, pos = fid ? document.activeElement.selectionStart : 0;
+  renderTop(); renderUsers(); renderCars(); renderFeedback(); renderPay(); renderDrawer();
+  if (fid) { const el = $('#' + fid); el.focus(); el.setSelectionRange(pos, pos); }
+  window.claude?.hot?.snapshot?.(() => ({ tab: S.tab, q: S.q, cq: S.cq, filter: S.filter, fbFilter: S.fbFilter, sel: S.sel, selCar: S.selCar }));
+}
+
+// ---------- events ----------
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button, tr[data-user], tr[data-car]'); if (!b) { return; }
+  if (b.dataset.lang) { S.lang = b.dataset.lang; try { localStorage.setItem('haskia.admin.lang', S.lang); } catch {} return render(); }
+  if (b.dataset.tab) { S.tab = b.dataset.tab; return render(); }
+  if (b.dataset.filter) { S.filter = b.dataset.filter; return render(); }
+  if (b.dataset.fbf) { S.fbFilter = b.dataset.fbf; return render(); }
+  if (b.dataset.sync) return act(async () => { if (LIVE) { const { error } = await sb.functions.invoke('yesh-sync'); if (error) throw error; S.data = await api.load(); await loadYesh(); } else S.yesh = t().yeshDemo; }, t().synced);
+  if (b.dataset.copy) { const k = S.data.links.find((v) => v.id === b.dataset.copy); navigator.clipboard?.writeText(k.url).catch(() => {}); return toast(t().t_link); }
+  if (b.dataset.demopaid) return act(() => api.demoPaid(b.dataset.demopaid), t().t_paid);
+  if (b.dataset.fb) return act(() => api.setFeedback(Number(b.dataset.fb), b.dataset.st), t().t_saved);
+  if (b.dataset.car) { S.selCar = b.dataset.car; S.sel = null; return render(); }
+  if (b.dataset.user) { S.sel = b.dataset.user; S.selCar = null; render(); if (b.dataset.pay) $('#pAmount')?.focus(); return; }
+  if (b.hasAttribute('data-close')) { S.sel = null; S.selCar = null; return render(); }
+  const u = S.sel && S.data.users.find((v) => v.id === S.sel);
+  if (u && b.dataset.do) {
+    const x = t(), d = b.dataset.do;
+    if (d === 'block') return act(() => api.updateUser(u.id, { blocked: true }), x.t_blocked);
+    if (d === 'unblock') return act(() => api.updateUser(u.id, { blocked: false }), x.t_unblocked);
+    if (d === 'unpaid') return act(() => api.updateUser(u.id, { sub_status: 'unpaid' }), x.t_saved);
+    if (d === 'cancel') return act(() => api.updateUser(u.id, { sub_status: 'cancelled' }), x.t_saved);
+    if (d === 'trial') { const base = Math.max(now, Date.parse(u.trial_until || 0)); return act(() => api.updateUser(u.id, { sub_status: 'trial', trial_until: new Date(base + 7 * D).toISOString() }), x.t_saved); }
+    if (d === 'admin') return act(() => api.updateUser(u.id, { role: u.role === 'admin' ? 'user' : 'admin' }), x.t_saved);
+    if (d === 'reset') return act(() => api.sendReset(u.email), x.t_reset);
+    if (d === 'pkg') return act(() => api.updateUser(u.id, { package: u.package === 'plus' ? 'basic' : 'plus' }), x.t_saved);
+  }
+});
+document.addEventListener('click', (e) => { if (e.target.classList?.contains('shade')) { S.sel = null; S.selCar = null; render(); } });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && (S.sel || S.selCar)) { S.sel = null; S.selCar = null; render(); }
+  if (e.key === 'Enter' && e.target.matches?.('tr[data-user]')) { S.sel = e.target.dataset.user; render(); }
+  if (e.key === 'Enter' && e.target.matches?.('tr[data-car]')) { S.selCar = e.target.dataset.car; render(); }
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'q') { S.q = e.target.value; render(); } if (e.target.id === 'cq') { S.cq = e.target.value; render(); } });
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const u = S.sel && S.data.users.find((v) => v.id === S.sel);
+  if (e.target.id === 'payForm' && u) {
+    const amount = Number($('#pAmount').value), months = Math.max(1, Math.round(Number($('#pMonths').value) || 1)), method = $('#pMethod').value;
+    if (!(amount >= 0)) return;
+    const base = Math.max(now, Date.parse(u.paid_until || 0) || 0);
+    return act(async () => { await api.addPayment({ user_id: u.id, amount, currency: 'ILS', method, months }); await api.updateUser(u.id, { sub_status: 'active', paid_until: new Date(base + months * 30 * D).toISOString() }); }, t().t_paid);
+  }
+  if (e.target.id === 'linkForm' && u) {
+    const months = Number($('#lMonths').value) || 1;
+    return act(async () => { const k = await api.makeLink(u.id, months); navigator.clipboard?.writeText(k.url).catch(() => {}); }, t().t_link);
+  }
+  if (e.target.id === 'noteForm' && u) return act(() => api.updateUser(u.id, { admin_note: $('#aNote').value }), t().t_saved);
+  if (e.target.id === 'infoForm' && u) return act(() => api.updateUser(u.id, { full_name: $('#eName').value.trim(), business_name: $('#eBiz').value.trim(), phone: $('#ePhone').value.trim(), city: $('#eCity').value.trim() }), t().t_saved);
+  if (e.target.id === 'emailForm' && u) { const email = $('#eEmail').value.trim().toLowerCase(); return act(async () => { await api.admin({ action: 'set_email', user_id: u.id, email }); Object.assign(u, { email, email_confirmed: true }); }, t().t_email); }
+  if (e.target.id === 'passForm' && u) { const password = $('#ePass').value; if (password.length < 8) return toast(t().t_short); return act(async () => { await api.admin({ action: 'set_password', user_id: u.id, password }); $('#ePass').value = ''; }, t().t_pass); }
+  if (e.target.id === 'mfaForm') return mfaVerify();
+  if (e.target.id === 'loginForm') return login();
+});
+$('#logout').addEventListener('click', async () => { if (sb) await sb.auth.signOut(); location.reload(); });
+
+// ---------- start ----------
+async function loadYesh() {
+  if (!LIVE) { S.yesh = t().yeshDemo; return; }
+  const { data } = await sb.from('sync_state').select('*').eq('name', 'yesh').maybeSingle();
+  S.yesh = data?.last_ok ? ago(data.last_ok) : '';
+}
+async function enter() {
+  $('#loginView').classList.add('hidden'); $('#mfaView').classList.add('hidden'); $('#app').classList.remove('hidden');
+  if (LIVE) watchIdle();
+  S.data = await api.load(); await loadYesh().catch(() => {}); render();
+}
+async function login() {
+  const x = t(); $('#lErr').textContent = '';
+  const { data, error } = await sb.auth.signInWithPassword({ email: $('#lEmail').value.trim(), password: $('#lPass').value });
+  if (error) { $('#lErr').textContent = x.badLogin; return; }
+  const { data: me } = await sb.from('profiles').select('role').eq('id', data.user.id).single();
+  if (me?.role !== 'admin') { await sb.auth.signOut(); $('#lErr').textContent = x.notAdmin; return; }
+  $('#lPass').value = '';
+  mfaStep().catch(() => toast(x.t_err));
+}
+// Second step: a 6-digit code from an authenticator app (Supabase TOTP). Admin data opens only after it.
+let mfa = null;
+async function mfaStep() {
+  const x = t();
+  const { data: lvl } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (lvl?.currentLevel === 'aal2') return enter().catch(() => toast(x.t_err));
+  const { data: f } = await sb.auth.mfa.listFactors();
+  let factor = (f?.totp || []).find((v) => v.status === 'verified');
+  $('#loginView').classList.add('hidden'); $('#mfaView').classList.remove('hidden');
+  $('#m-title').textContent = x.mfaTitle; $('#m-code').textContent = x.mfaCode; $('#m-btn').textContent = x.mfaBtn; $('#mErr').textContent = '';
+  if (factor) { mfa = { id: factor.id }; $('#m-help').textContent = x.mfaAsk; $('#m-qr').classList.add('hidden'); $('#m-secret').classList.add('hidden'); }
+  else {
+    for (const old of f?.all || []) if (old.status !== 'verified') await sb.auth.mfa.unenroll({ factorId: old.id }).catch(() => {});
+    const { data: en, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Haskia admin', issuer: 'Haskia Car AI' });
+    if (error) throw error;
+    mfa = { id: en.id };
+    $('#m-help').textContent = x.mfaNew; $('#m-qrimg').src = en.totp.qr_code; $('#m-qr').classList.remove('hidden');
+    $('#m-secret').textContent = en.totp.secret; $('#m-secret').classList.remove('hidden');
+  }
+  $('#mCode').value = ''; $('#mCode').focus();
+}
+async function mfaVerify() {
+  const x = t(), code = $('#mCode').value.replace(/\D/g, '');
+  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: mfa.id, code });
+  if (error) { $('#mErr').textContent = x.mfaBad; return; }
+  $('#mfaView').classList.add('hidden');
+  enter().catch(() => toast(x.t_err));
+}
+// Signs out after 30 minutes without a click or key press.
+let idle;
+function watchIdle() {
+  const reset = () => { clearTimeout(idle); idle = setTimeout(async () => { await sb?.auth.signOut(); try { sessionStorage.setItem('haskia.idle', '1'); } catch {} location.reload(); }, 30 * 60000); };
+  ['click', 'keydown', 'pointermove', 'touchstart'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
+  reset();
+}
+function start(saved) {
+  Object.assign(S, saved || {});
+  renderStatic();
+  if (!LIVE) { $('#demoChip').classList.remove('hidden'); enter(); return; }
+  $('#logout').classList.remove('hidden');
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js';
+  s.onload = async () => {
+    sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+    const { data } = await sb.auth.getSession();
+    if (data.session) { const { data: me } = await sb.from('profiles').select('role').eq('id', data.session.user.id).single(); if (me?.role === 'admin') return mfaStep().catch(() => $('#loginView').classList.remove('hidden')); }
+    $('#loginView').classList.remove('hidden');
+    try { if (sessionStorage.getItem('haskia.idle')) { sessionStorage.removeItem('haskia.idle'); $('#lErr').textContent = t().idleOut; } } catch {}
+  };
+  document.head.appendChild(s);
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
