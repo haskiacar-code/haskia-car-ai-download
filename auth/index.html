@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Haskia Car AI</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--ink:light-dark(#0d0d0d,#f2f4f3);--mut:light-dark(#5f6360,#a4a9a6);--card:light-dark(#f4f5f4,#171918);--line:light-dark(#d9dcda,#2f3331);--g:#1db954;--r:#e5484d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,"Segoe UI",Arial,sans-serif;display:flex;flex-direction:column}
+header{background:#0d0d0d;color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font:900 22px/1 system-ui,sans-serif;direction:ltr;position:relative}
+.logo::after{content:"";position:absolute;inset-inline:0;top:46%;height:4px;background:var(--g)}
+.sp{flex:1}
+.langs{display:flex;background:#1e201f;border-radius:999px;padding:3px}
+.langs button{border:0;background:none;color:#cfd3d0;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;min-height:36px;cursor:pointer}
+.langs button[aria-pressed=true]{background:#fff;color:#0d0d0d;font-weight:700}
+main{flex:1;display:grid;place-items:center;padding:24px 16px}
+.box{width:min(440px,100%);background:var(--card);border-radius:20px;padding:26px 22px}
+h1{font-size:26px;line-height:1.2;margin:0 0 10px}
+p{margin:0 0 14px;color:var(--mut)}
+.ok h1{color:var(--g)}.bad h1{color:var(--r)}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button.go{width:100%;margin-top:18px;min-height:48px;border:0;border-radius:12px;background:var(--g);color:#06230f;font:inherit;font-weight:800;cursor:pointer}
+button.go:disabled{opacity:.6}
+.err{color:var(--r);min-height:1.4em;margin:10px 0 0}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><span class="logo">HASKIA</span><b>Car AI</b><span class="sp"></span>
+<div class="langs" role="group" aria-label="Language"><button data-l="ar">عربي</button><button data-l="he">עברית</button><button data-l="en">English</button></div></header>
+<main><div class="box" id="box"><p id="wait">…</p></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script>
+{
+const URL_ = 'https://ruemhtbbpsqiywdwtxul.supabase.co';
+const KEY = 'sb_publishable_hb8Yx7ADE2dEsw05dt6X1A_EaQOWH4E';
+const T = {
+  ar: { okT: 'تم تأكيد الإيميل', okP: 'ارجع لتطبيق Haskia Car AI وادخل بالإيميل وكلمة السر.', badT: 'الرابط مش شغّال', badP: 'الرابط خلص وقته أو انستعمل قبل. ارجع للتطبيق واطلب رابط جديد.', resetT: 'كلمة سر جديدة', resetP: 'اكتب كلمة سر جديدة لحسابك.', pass: 'كلمة السر الجديدة (6 أحرف أو أكثر)', pass2: 'اكتبها كمان مرة', save: 'احفظ كلمة السر', short: 'كلمة السر لازم تكون 6 أحرف أو أكثر.', match: 'كلمتين السر مش زي بعض.', fail: 'ما زبط الحفظ. اطلب رابط جديد من التطبيق.', doneT: 'تغيّرت كلمة السر', doneP: 'ارجع للتطبيق وادخل بالإيميل وكلمة السر الجديدة.' },
+  he: { okT: 'האימייל אומת', okP: 'חזרו לאפליקציית Haskia Car AI והתחברו עם האימייל והסיסמה.', badT: 'הקישור לא עובד', badP: 'פג תוקף הקישור או שכבר השתמשו בו. חזרו לאפליקציה ובקשו קישור חדש.', resetT: 'סיסמה חדשה', resetP: 'כתבו סיסמה חדשה לחשבון שלכם.', pass: 'סיסמה חדשה (6 תווים לפחות)', pass2: 'הקלידו אותה שוב', save: 'שמירת הסיסמה', short: 'הסיסמה צריכה 6 תווים לפחות.', match: 'הסיסמאות לא זהות.', fail: 'השמירה לא הצליחה. בקשו קישור חדש מהאפליקציה.', doneT: 'הסיסמה שונתה', doneP: 'חזרו לאפליקציה והתחברו עם האימייל והסיסמה החדשה.' },
+  en: { okT: 'Email confirmed', okP: 'Go back to the Haskia Car AI app and log in with your email and password.', badT: "This link doesn't work", badP: 'The link expired or was already used. Go back to the app and ask for a new one.', resetT: 'New password', resetP: 'Type a new password for your account.', pass: 'New password (6+ characters)', pass2: 'Type it again', save: 'Save password', short: 'The password needs 6 or more characters.', match: "The passwords don't match.", fail: "Saving didn't work. Ask for a new link in the app.", doneT: 'Password changed', doneP: 'Go back to the app and log in with your email and new password.' },
+};
+const $ = (s) => document.querySelector(s);
+const pick = () => { const q = new URLSearchParams(location.search).get('lang'); if (T[q]) return q; const n = (navigator.language || '').slice(0, 2); return n === 'he' ? 'he' : n === 'en' ? 'en' : 'ar'; };
+let lang = pick(), view = 'wait';
+const hash = new URLSearchParams(location.hash.slice(1));
+const query = new URLSearchParams(location.search);
+const err = hash.get('error_code') || hash.get('error') || query.get('error_code') || query.get('error');
+const type = hash.get('type') || query.get('type');
+const sb = window.supabase.createClient(URL_, KEY, { auth: { detectSessionInUrl: true, persistSession: false, flowType: 'implicit' } });
+
+function draw(errText = '') {
+  const x = T[lang];
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+  document.querySelectorAll('[data-l]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang));
+  const box = $('#box'); box.className = 'box ' + ({ ok: 'ok', done: 'ok', bad: 'bad' }[view] || '');
+  if (view === 'reset') {
+    const p1 = $('#p1')?.value || '', p2 = $('#p2')?.value || '';
+    box.innerHTML = `<h1></h1><p></p><form id="f"><label for="p1"></label><input id="p1" type="password" autocomplete="new-password" minlength="6" required><label for="p2"></label><input id="p2" type="password" autocomplete="new-password" minlength="6" required><p class="err" id="e" role="alert"></p><button class="go"></button></form>`;
+    box.querySelector('h1').textContent = x.resetT; box.querySelector('p').textContent = x.resetP;
+    box.querySelector('[for=p1]').textContent = x.pass; box.querySelector('[for=p2]').textContent = x.pass2;
+    box.querySelector('.go').textContent = x.save; $('#e').textContent = errText; $('#p1').value = p1; $('#p2').value = p2;
+    return;
+  }
+  const k = { ok: ['okT', 'okP'], done: ['doneT', 'doneP'], bad: ['badT', 'badP'] }[view];
+  if (!k) return;
+  box.innerHTML = '<h1></h1><p></p>';
+  box.querySelector('h1').textContent = x[k[0]]; box.querySelector('p').textContent = x[k[1]];
+}
+
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-l]'); if (b) { lang = b.dataset.l; draw($('#e')?.textContent || ''); } });
+document.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const x = T[lang], p1 = $('#p1').value, p2 = $('#p2').value;
+  if (p1.length < 6) return ($('#e').textContent = x.short);
+  if (p1 !== p2) return ($('#e').textContent = x.match);
+  const btn = $('.go'); btn.disabled = true;
+  const { error } = await sb.auth.updateUser({ password: p1 });
+  if (error) { btn.disabled = false; $('#e').textContent = x.fail; return; }
+  await sb.auth.signOut().catch(() => {});
+  view = 'done'; draw();
+});
+
+(async () => {
+  if (err) { view = 'bad'; history.replaceState(null, '', location.pathname); return draw(); }
+  if (type === 'recovery') {
+    // supabase-js reads the tokens from the address and signs this page in for the reset only.
+    let { data } = await sb.auth.getSession();
+    if (!data.session) { await new Promise((r) => setTimeout(r, 800)); ({ data } = await sb.auth.getSession()); }
+    history.replaceState(null, '', location.pathname);
+    view = data.session ? 'reset' : 'bad';
+    return draw();
+  }
+  history.replaceState(null, '', location.pathname);
+  view = 'ok'; draw();
+})();
+}
+</script>
+</body>
+</html>
