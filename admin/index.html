@@ -4,334 +4,359 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Haskia Car AI – لوحة التحكّم</title>
-<meta name="claude:search" content="Web admin dashboard for a car-diagnostics app: user counts, paid and unpaid subscriptions, scan history per user and per car across garages, thumbs-down answers and problem reports. The owner opens a user to see every detail, record a payment, pause the account or send a password reset. Black, white and green, in Arabic, Hebrew and English.">
+<meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;600;700&family=Inter:wght@800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;600;700&family=Inter:wght@700;800;900&display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem('haskia.admin.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch{}</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#0d0d0d,#f2f4f3);--mut:light-dark(#5f6360,#a4a9a6);--card:light-dark(#f4f5f4,#171918);--line:light-dark(#e3e5e3,#2a2d2b);--g:#16B05A;--gs:light-dark(#e4f6ec,#0f2a1b);--r:light-dark(#c62828,#ff6b6b);--rs:light-dark(#fdecec,#2c1414);--y:light-dark(#b26a00,#ffc14d);--ys:light-dark(#fff4e0,#2b2210);--b:light-dark(#1d4ed8,#7aa7ff);--bs:light-dark(#e8efff,#141d33)}
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5f4,#0b0d0c);--surface:light-dark(#ffffff,#141716);--surface2:light-dark(#f7f8f7,#1a1e1c);--ink:light-dark(#111513,#eef1ef);--mut:light-dark(#5d6561,#9aa29e);--line:light-dark(#e2e6e4,#262b28);
+--g:#16B05A;--gd:light-dark(#0f8a45,#5fe19a);--gs:light-dark(#e3f6eb,#0f2a1b);
+--r:light-dark(#c62828,#ff7a7a);--rs:light-dark(#fdecec,#2c1414);--y:light-dark(#a35f00,#ffc14d);--ys:light-dark(#fff3dc,#2b2210);--b:light-dark(#1d4ed8,#8fb2ff);--bs:light-dark(#e8efff,#141d33);
+--side:#0e1210;--sideInk:#e7ece9;--sideMut:#8d9691;--sideHi:#1b221e;--shadow:light-dark(0 1px 2px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.4))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic","IBM Plex Sans Hebrew",system-ui,sans-serif;overflow-x:clip}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic","IBM Plex Sans Hebrew",system-ui,sans-serif}
 html[lang=he] body{font-family:"IBM Plex Sans Hebrew","IBM Plex Sans Arabic",system-ui,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--g);outline-offset:2px}
-.scroll{overflow-x:auto}
-header{background:#0d0d0d;color:#fff}
-.bar{max-width:1240px;margin:auto;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.logo{font:900 22px/1 Inter,sans-serif;letter-spacing:-.5px;position:relative;direction:ltr}
-.logo::after{content:"";position:absolute;inset-inline:0;top:46%;height:4px;background:var(--g)}
+.hidden{display:none!important}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.num{direction:ltr;unicode-bidi:isolate}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:var(--sideInk);padding:18px 12px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{font:900 21px/1 Inter,sans-serif;letter-spacing:-.5px;direction:ltr;padding:4px 10px 0;position:relative;width:max-content}
+.logo::after{content:"";position:absolute;inset-inline:10px 0;top:48%;height:4px;background:var(--g)}
 .logo small{font-weight:800;color:var(--g);margin-inline-start:4px}
-.bar h1{font-size:16px;font-weight:600;margin:0;color:#b9bdba}
+.sub{color:var(--sideMut);font-size:13px;padding:0 10px;margin-top:-6px}
+nav.menu{display:grid;gap:2px}
+nav.menu button{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--sideInk);padding:10px 12px;border-radius:10px;text-align:start;font-weight:500;min-height:42px;width:100%}
+nav.menu button:hover{background:var(--sideHi)}
+nav.menu button[aria-current=page]{background:var(--g);color:#fff;font-weight:700}
+nav.menu .n{margin-inline-start:auto;font-size:12px;background:#3a1c1c;color:#ff9b9b;border-radius:999px;padding:0 8px;font-weight:700}
+nav.menu button[aria-current=page] .n{background:#fff;color:var(--g)}
+.sidefoot{margin-top:auto;display:grid;gap:10px}
+.seg{display:flex;background:var(--sideHi);border-radius:10px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;color:var(--sideMut);border-radius:8px;padding:6px 4px;font-size:13px;min-height:34px;display:flex;align-items:center;justify-content:center;gap:5px}
+.seg button[aria-pressed=true]{background:#fff;color:#0e1210;font-weight:700}
+.sidebtn{display:flex;align-items:center;gap:8px;border:1px solid #2a312d;background:none;color:var(--sideInk);border-radius:10px;padding:8px 12px;min-height:40px;width:100%}
+.me{font-size:12px;color:var(--sideMut);padding:0 4px;overflow-wrap:anywhere}
+.main{display:flex;flex-direction:column;min-height:100vh}
+.top{display:flex;align-items:center;gap:12px;padding:16px 28px;border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:4}
+.top h1{margin:0;font-size:20px;font-weight:700}
+.crumb{color:var(--mut);font-size:14px}
 .sp{flex:1}
-.langs{display:flex;background:#1e201f;border-radius:999px;padding:3px}
-.langs button{border:0;background:none;color:#cfd3d0;border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
-.langs button[aria-pressed=true]{background:#fff;color:#0d0d0d;font-weight:700}
-.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap}
-.c-ok{background:var(--gs);color:light-dark(#11834a,#5fe19a)}.c-bad{background:var(--rs);color:var(--r)}.c-warn{background:var(--ys);color:var(--y)}.c-info{background:var(--bs);color:var(--b)}.c-mut{background:var(--card);color:var(--mut)}
-.demo{background:#1e201f;color:#9ff5c4}
-.hero{background:#0d0d0d;color:#fff;padding:6px 0 26px}
-.wrap{max-width:1240px;margin:auto;padding:0 20px}
-.hero h2{font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:10px 0 18px;font-weight:700}
-.hero h2 b{color:var(--g)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.kpi{background:#171918;border-radius:18px;padding:14px 16px}
-.kpi span{display:block;color:#a4a9a6;font-size:13px}
-.kpi b{font:900 32px/1.1 Inter,sans-serif;direction:ltr;display:inline-block}
-.kpi i{font-style:normal;font-size:13px;color:#9ff5c4;margin-inline-start:6px}
-.kpi.red i{color:#ff8a8e}
-.chart{margin-top:14px;background:#171918;border-radius:18px;padding:14px 16px}
-.chart h3{margin:0 0 10px;font-size:14px;color:#a4a9a6;font-weight:600}
-.bars{display:flex;align-items:flex-end;gap:5px;height:110px}
-.bars div{flex:1;background:linear-gradient(#5fe19a,#16B05A);border-radius:6px 6px 2px 2px;position:relative;min-height:3px}
-.bars div span{position:absolute;bottom:100%;inset-inline:0;text-align:center;font-size:11px;color:#cfd3d0;direction:ltr}
-.days{display:flex;gap:5px;margin-top:6px}.days span{flex:1;text-align:center;font-size:11px;color:#7d827f;direction:ltr}
-nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
-nav.tabs button{border:0;background:none;padding:14px 14px 12px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;min-height:48px;white-space:nowrap}
-nav.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--g)}
-nav.tabs .n{font-size:12px;background:var(--rs);color:var(--r);border-radius:999px;padding:1px 7px;margin-inline-start:6px}
-main{padding:18px 0 60px}
-.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.search{flex:1 1 240px;height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
-.filters{display:flex;gap:6px;flex-wrap:wrap}
-.filters button{border:1.5px solid var(--line);background:none;border-radius:999px;padding:7px 12px;font-size:14px;min-height:40px}
-.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-table{width:100%;border-collapse:collapse}
-th{text-align:start;font-size:13px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
-td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
-tbody tr{cursor:pointer}
-tbody tr:hover{background:var(--card)}
-.who b{display:block}.who small{color:var(--mut);font-size:13px}
-.num{direction:ltr;unicode-bidi:embed}
-.cnt{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700}
-.cnt svg{width:15px;height:15px}
-.empty{padding:30px;text-align:center;color:var(--mut)}
-.list{display:grid;gap:10px}
-.fb{background:var(--card);border-radius:18px;padding:14px 16px;display:grid;gap:8px}
-.fb .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.fb q{display:block;quotes:none;color:var(--mut);font-size:14px;border-inline-start:3px solid var(--line);padding-inline-start:10px}
-.fb p{margin:0;font-weight:600}
-.btn{border:0;border-radius:12px;padding:9px 14px;font-weight:700;min-height:44px;background:var(--ink);color:var(--bg)}
-.btn.g{background:var(--g);color:#fff}.btn.o{background:none;border:1.5px solid var(--line);color:var(--ink)}.btn.r{background:var(--rs);color:var(--r)}
+.content{padding:22px 28px 60px;max-width:1400px;width:100%}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.pad{padding:16px 18px}
+.card h3{margin:0 0 12px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card h3 small{color:var(--mut);font-weight:500;font-size:13px}
+.grid{display:grid;gap:14px;align-content:start}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);text-align:start;color:inherit}
+button.kpi{cursor:pointer}button.kpi:hover{border-color:var(--g)}
+.kpi span{display:block;color:var(--mut);font-size:13px}
+.kpi b{font:800 26px/1.2 Inter,"IBM Plex Sans Arabic",sans-serif;direction:ltr;display:inline-block}
+.kpi i{display:block;font-style:normal;font-size:12px;color:var(--gd)}
+.kpi.red b{color:var(--r)}.kpi.amb b{color:var(--y)}.kpi.grn b{color:var(--gd)}
+.bars{display:flex;align-items:flex-end;gap:5px;height:120px}
+.bars div{flex:1;background:linear-gradient(#5fe19a,#16B05A);border-radius:5px 5px 2px 2px;position:relative;min-height:3px}
+.bars div span{position:absolute;bottom:100%;inset-inline:0;text-align:center;font-size:11px;color:var(--mut);direction:ltr}
+.days{display:flex;gap:5px;margin-top:6px}.days span{flex:1;text-align:center;font-size:11px;color:var(--mut);direction:ltr}
+.mix{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--surface2);margin:4px 0 10px}
+.mix div{height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:middle}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.c-ok{background:var(--gs);color:var(--gd)}.c-bad{background:var(--rs);color:var(--r)}.c-warn{background:var(--ys);color:var(--y)}.c-info{background:var(--bs);color:var(--b)}.c-mut{background:var(--surface2);color:var(--mut);border:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:10px;padding:8px 14px;font-weight:600;min-height:40px;background:var(--ink);color:var(--surface);text-decoration:none;white-space:nowrap}
+.btn.g{background:var(--g);color:#fff}.btn.o{background:var(--surface);border:1px solid var(--line);color:var(--ink)}.btn.r{background:var(--rs);color:var(--r)}.btn.sm{min-height:32px;padding:4px 10px;font-size:13px}
 .btn:disabled{opacity:.5;cursor:default}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
-.box{background:var(--card);border-radius:20px;padding:16px}
-.box h3{margin:0 0 10px;font-size:17px}
-.note{font-size:14px;color:var(--mut)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:13.5px;color:var(--mut);margin:0}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.search{flex:1 1 280px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--surface);padding:0 12px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pills button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13.5px;min-height:34px}
+.pills button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.pills .c{font-size:12px;opacity:.7;margin-inline-start:4px}
+select.sel{height:42px;border-radius:10px;border:1px solid var(--line);background:var(--surface);padding:0 10px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:start;font-size:12.5px;color:var(--mut);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surface2);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:var(--surface2)}
+.who b{display:block;font-weight:600}.who small{color:var(--mut);font-size:12.5px}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+.codes{display:flex;gap:5px;flex-wrap:wrap}
+.code{font:700 12px/1 ui-monospace,monospace;background:var(--ys);color:var(--y);border-radius:6px;padding:4px 7px;direction:ltr}
+.cust{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.avatar{width:64px;height:64px;border-radius:16px;background:var(--gs);color:var(--gd);display:grid;place-items:center;font:800 24px/1 Inter,"IBM Plex Sans Arabic",sans-serif;overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:contain;background:#fff}
+.cust h2{margin:0;font-size:22px;line-height:1.2}
+.cust .meta{color:var(--mut);font-size:14px;margin:2px 0 6px}
+.pin{margin-top:12px;background:var(--ys);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:14px}
+.ctabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:16px 0;overflow-x:auto}
+.ctabs button{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap;min-height:44px}
+.ctabs button[aria-selected=true]{color:var(--ink);border-color:var(--g)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+dt{color:var(--mut);font-size:13.5px}dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.form{display:grid;gap:10px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.form input,.form select,.form textarea{height:42px;border-radius:10px;border:1px solid var(--line);background:var(--surface);padding:0 11px;color:var(--ink)}
+.form textarea{height:86px;padding:9px 11px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.line{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.line time{color:var(--mut);font-size:12.5px;white-space:nowrap;min-width:84px}
+.line .body{flex:1}
+.paystate{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
+.paystate b{font-size:18px}
+.danger{border-color:light-dark(#f3c4c4,#4a2020)}
+.step{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.step:last-child{border:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.fb{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;background:var(--surface)}
+.fb .head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fb q{display:block;quotes:none;color:var(--mut);font-size:13.5px;border-inline-start:3px solid var(--line);padding-inline-start:10px}
+.fb p{margin:0;font-weight:500}
+.list{display:grid;gap:10px}
 .drawer{position:fixed;inset:0;z-index:20;display:none}
 .drawer.open{display:block}
 .drawer .shade{position:absolute;inset:0;background:rgba(0,0,0,.45)}
-.drawer .panel{position:absolute;inset-block:0;inset-inline-end:0;width:min(560px,100%);background:var(--bg);overflow-y:auto;padding:18px 20px 40px;box-shadow:0 0 40px rgba(0,0,0,.3)}
-.ph{display:flex;align-items:flex-start;gap:10px}
-.ph h2{margin:0;font-size:24px;line-height:1.15}
-.ph .x{margin-inline-start:auto;border:0;background:var(--card);border-radius:12px;width:44px;height:44px;font-size:20px}
-.sec{margin-top:18px}
-.sec h3{font-size:14px;color:var(--mut);margin:0 0 8px;font-weight:600}
-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;background:var(--card);border-radius:16px;padding:14px}
-dt{color:var(--mut);font-size:14px}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-.scan{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.scan time{color:var(--mut);font-size:13px;direction:ltr}
-.codes{display:flex;gap:5px;flex-wrap:wrap}
-.code{font:700 12px/1 ui-monospace,monospace;background:var(--ys);color:var(--y);border-radius:8px;padding:4px 7px;direction:ltr}
-.form{display:grid;gap:10px;background:var(--card);border-radius:16px;padding:14px}
-.form label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
-.form input,.form select,.form textarea{height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
-.form textarea{height:80px;padding:10px 12px}
-.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.toast{position:fixed;bottom:20px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:#0d0d0d;color:#fff;border-radius:14px;padding:12px 18px;font-weight:600;z-index:30;opacity:0;transform:translateY(20px);transition:.25s;pointer-events:none}
+.drawer .panel{position:absolute;inset-block:0;inset-inline-end:0;width:min(560px,100%);background:var(--surface);overflow-y:auto;padding:18px 20px 40px}
+.xbtn{border:0;background:var(--surface2);border-radius:10px;width:40px;height:40px;font-size:20px;margin-inline-start:auto}
+dialog{border:0;border-radius:16px;padding:20px;max-width:420px;width:calc(100% - 40px);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.toast{position:fixed;bottom:20px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:#111513;color:#fff;border-radius:12px;padding:11px 18px;font-weight:600;z-index:30;opacity:0;transform:translateY(20px);transition:.25s;pointer-events:none}
 .toast.on{opacity:1;transform:none}
-.login{max-width:400px;margin:60px auto;padding:0 20px}
-.login .form{background:none;padding:0}
-.hidden{display:none!important}
-.prov{display:grid;gap:8px}
-.prov div{background:var(--bg);border-radius:14px;padding:10px 12px}
-.prov b{display:block}
+.login{max-width:400px;margin:70px auto;padding:0 20px}
+.login .card{padding:22px}
+.login h2{margin:0 0 14px}
+.brandtop{display:flex;justify-content:center;margin-bottom:18px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}.row3{grid-template-columns:1fr}}
+@media(max-width:900px){
+ .shell{grid-template-columns:1fr}
+ aside{position:sticky;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;z-index:6;gap:8px}
+ .sub,.me{display:none}
+ nav.menu{display:flex;overflow-x:auto;width:100%;order:3;gap:4px}
+ nav.menu button{width:auto;white-space:nowrap;min-height:38px;padding:7px 10px}
+ .sidefoot{margin:0;margin-inline-start:auto;display:flex;gap:6px;align-items:center}
+ .seg button span,.sidebtn span{display:none}
+ .sidebtn{width:auto}
+ .top{position:static;padding:12px 16px}
+ .content{padding:14px 14px 50px}
+ .stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;display:flex;gap:8px;align-items:center}.stack td::before{content:attr(data-l);color:var(--mut);min-width:7em;font-size:12.5px}.stack td:empty{display:none}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header><div class="bar">
-  <span class="logo">Haskia<small>Car AI</small></span>
-  <h1 id="t-title">لوحة التحكّم</h1>
-  <span class="sp"></span>
-  <span id="demoChip" class="chip demo hidden">بيانات تجريبية</span>
-  <div class="langs" role="group" aria-label="Language">
-    <button data-lang="ar" aria-pressed="true">عربي</button><button data-lang="he" aria-pressed="false">עברית</button><button data-lang="en" aria-pressed="false">English</button>
-  </div>
-  <button id="logout" class="btn o hidden" style="color:#fff;border-color:#3a3d3b">خروج</button>
-</div></header>
-
 <section id="loginView" class="login hidden">
-  <h2 id="l-title">دخول المدير</h2>
-  <form id="loginForm" class="form">
-    <label><span id="l-email">الإيميل</span><input id="lEmail" type="email" autocomplete="email" required></label>
-    <label><span id="l-pass">كلمة السر</span><input id="lPass" type="password" autocomplete="current-password" required></label>
-    <p id="lErr" class="note" style="color:var(--r)"></p>
-    <button class="btn g" id="l-btn">دخول</button>
-  </form>
+  <div class="brandtop"><span class="logo" style="color:var(--ink)">Haskia<small>Car AI</small></span></div>
+  <div class="card">
+    <h2 id="l-title"></h2>
+    <form id="loginForm" class="form">
+      <label><span id="l-email"></span><input id="lEmail" type="email" autocomplete="email" required></label>
+      <label><span id="l-pass"></span><input id="lPass" type="password" autocomplete="current-password" required></label>
+      <p id="lErr" class="note" style="color:var(--r)"></p>
+      <button class="btn g" id="l-btn"></button>
+    </form>
+  </div>
 </section>
 
 <section id="mfaView" class="login hidden">
-  <h2 id="m-title"></h2>
-  <form id="mfaForm" class="form">
-    <p id="m-help" class="note"></p>
-    <div id="m-qr" class="hidden" style="background:#fff;border-radius:14px;padding:12px;width:220px;margin-inline:auto"><img id="m-qrimg" alt="QR" width="196" height="196" style="display:block;width:196px;height:196px"></div>
-    <p id="m-secret" class="note num hidden" style="text-align:center;word-break:break-all"></p>
-    <label><span id="m-code"></span><input id="mCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
-    <p id="mErr" class="note" style="color:var(--r)"></p>
-    <button class="btn g" id="m-btn"></button>
-  </form>
+  <div class="brandtop"><span class="logo" style="color:var(--ink)">Haskia<small>Car AI</small></span></div>
+  <div class="card">
+    <h2 id="m-title"></h2>
+    <form id="mfaForm" class="form">
+      <p id="m-help" class="note"></p>
+      <div id="m-qr" class="hidden" style="background:#fff;border-radius:14px;padding:12px;width:220px;margin-inline:auto"><img id="m-qrimg" alt="QR" width="196" height="196" style="display:block;width:196px;height:196px"></div>
+      <p id="m-secret" class="note num hidden" style="text-align:center;word-break:break-all"></p>
+      <label><span id="m-code"></span><input id="mCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+      <p id="mErr" class="note" style="color:var(--r)"></p>
+      <button class="btn g" id="m-btn"></button>
+    </form>
+  </div>
 </section>
 
-<div id="app" class="hidden">
-  <section class="hero"><div class="wrap">
-    <h2 id="headline"></h2>
-    <div class="kpis" id="kpis"></div>
-    <div class="chart"><h3 id="chartTitle"></h3><div class="bars" id="bars"></div><div class="days" id="days"></div></div>
-  </div></section>
-  <nav class="tabs"><div class="wrap" role="tablist" id="tabs"></div></nav>
-  <main class="wrap">
-    <section id="tab-users"></section>
-    <section id="tab-cars" class="hidden"></section>
-    <section id="tab-feedback" class="hidden"></section>
-    <section id="tab-pay" class="hidden"></section>
-    <section id="tab-brands" class="hidden"></section>
-  </main>
+<div id="app" class="shell hidden">
+  <aside>
+    <span class="logo">Haskia<small>Car AI</small></span>
+    <div class="sub" id="sideTitle"></div>
+    <nav class="menu" id="menu" aria-label="Menu"></nav>
+    <div class="sidefoot">
+      <div class="seg" role="group" aria-label="Theme" id="themeSeg"></div>
+      <div class="seg" role="group" aria-label="Language" id="langSeg"></div>
+      <div class="me num" id="meLine"></div>
+      <button class="sidebtn" id="logout"></button>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="top"><div><div class="crumb" id="crumb"></div><h1 id="pageTitle"></h1></div><span class="sp"></span><button class="btn o sm" id="reload"></button></div>
+    <div class="content" id="view"></div>
+  </div>
 </div>
 
 <div class="drawer" id="drawer" aria-hidden="true"><div class="shade" data-close></div><div class="panel" role="dialog" aria-modal="true" id="panel"></div></div>
+<dialog id="dlg"><form method="dialog" class="form" id="dlgForm"><p id="dlgMsg" style="margin:0;font-weight:600"></p><input id="dlgInput" class="hidden" autocomplete="off" style="height:42px;border-radius:10px;border:1px solid var(--line);padding:0 11px;background:var(--surface)"><div class="acts" style="justify-content:flex-end"><button class="btn o" value="no" id="dlgNo"></button><button class="btn" value="yes" id="dlgYes"></button></div></form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-// Fill these two in to use real accounts (Supabase > Project Settings > API). Leave empty for sample data.
 window.HASKIA_CONFIG = window.HASKIA_CONFIG || { supabaseUrl: 'https://ruemhtbbpsqiywdwtxul.supabase.co', supabaseAnonKey: 'sb_publishable_hb8Yx7ADE2dEsw05dt6X1A_EaQOWH4E' };
 </script>
 <script>
 {
 const CFG = window.HASKIA_CONFIG;
-const LIVE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const D = 86400000;
+let now = Date.now();
 
-const T = {
-  ar: { tBrands: 'الماركات', brT: 'شعارات الماركات', brNote: 'ارفع صورة الشعار لكل ماركة (PNG أو JPG، أقل من 1 ميغا، يفضّل خلفية شفافة). التطبيق بيفرجيها لما يفحص سيارة من هاي الماركة، وإذا ما في صورة بيضل الشعار العادي تبعنا. استعمل بس صور من حقك تستعملها.', brUp: 'ارفع صورة', brRep: 'بدّل الصورة', brDel: 'احذف', brNone: 'ما في صورة', brOther: 'ماركة مش بالقائمة (اكتب الاسم بالإنجليزي)', brAdd: 'زيد', t_brand: 'انحفظ الشعار', t_brandDel: 'انحذف الشعار', brBig: 'الصورة لازم تكون PNG أو JPG أو WebP وأقل من 1 ميغا.', cfgT: 'إعدادات التطبيق (الأسعار وأرقام التواصل)', cfgNote: 'التطبيق بيقرأ هدول. اترك الخانة فاضية إذا لسا مش جاهز.', cfgSave: 'احفظ الإعدادات', cfgK: { price_basic: 'سعر Basic بالشهر (₪)', price_plus: 'سعر Plus بالشهر (₪)', price_premium: 'سعر Premium بالشهر (₪)', pay_url_basic: 'رابط الدفع Basic', pay_url_plus: 'رابط الدفع Plus', pay_url_premium: 'رابط الدفع Premium', contact_phone: 'رقم التلفون للتواصل', contact_whatsapp: 'رقم الواتساب' }, premium: 'Premium', free: 'مجاني', freeUntil: 'مجاني لحد', grantT: 'فترة مجانية بدون دفع (Plus أو Basic بس، Premium ما إله مجاني)', grantPkg: 'الباقة بالفترة المجانية', g1m: 'شهر من اليوم', g2m: 'شهرين من اليوم', gFrom: 'من تاريخ', gTo: 'لحد تاريخ', gSave: 'افتح الفترة', gRemove: 'ألغِ الفترة المجانية', gNone: 'ما في فترة مجانية.', gNow: 'هلّق مفتوح مجاناً لحد', gLater: 'بتبلّش', gEnded: 'خلصت', gBad: 'تاريخ النهاية لازم يكون بعد تاريخ البداية.', t_grant: 'الفترة المجانية انحفظت', t_grantOff: 'الفترة المجانية انلغت', pkgNote: 'Basic: فحص الأعطال بس. Plus: كل الميزات. Premium: كل إشي + شعار ومعلومات الكراج بالتقرير.', mfaTitle: 'التحقق بخطوتين', mfaNew: 'أول مرة بس: افتح تطبيق Google Authenticator على تلفونك، اكبس +، وصوّر الكود هاد. بعدين اكتب الـ6 أرقام اللي بيطلعوا.', mfaAsk: 'افتح Google Authenticator واكتب الـ6 أرقام تبعين Haskia Car AI.', mfaCode: 'الكود من التطبيق', mfaBtn: 'تأكيد', mfaBad: 'الكود مش صح أو خلص وقته. جرّب الكود الجديد.', pkg: 'الباقة', basic: 'Basic', plus: 'Plus', toPlus: 'حوّل لـ Plus', toBasic: 'حوّل لـ Basic', editT: 'تعديل المستخدم', newPass: 'كلمة سر جديدة (8 أحرف أو أكثر)', setPass: 'غيّر كلمة السر', newEmail: 'إيميل جديد', setEmail: 'غيّر الإيميل', saveInfo: 'احفظ التفاصيل', t_pass: 'كلمة السر تغيّرت', t_email: 'الإيميل تغيّر', t_short: 'كلمة السر لازم تكون 8 أحرف أو أكثر', idleOut: 'طلعت من اللوحة بعد 30 دقيقة بدون حركة.', title: 'لوحة التحكّم', demo: 'بيانات تجريبية', logout: 'خروج', lTitle: 'دخول المدير', email: 'الإيميل', pass: 'كلمة السر', enter: 'دخول', notAdmin: 'الحساب هذا مش مدير.', badLogin: 'الإيميل أو كلمة السر مش صح.',
-    headline: (n, u) => `عندك <b>${n}</b> مستخدمين، و<b>${u}</b> لسا ما دفعوا`, users: 'المستخدمين', newWeek: 'جداد هالأسبوع', paid: 'مدفوع', unpaid: 'مش مدفوع', trial: 'تجربة', cancelled: 'ملغي', blocked: 'موقّف', income: 'دخل هالشهر', down: 'لايك لتحت', reports: 'بلاغات مفتوحة', scans14: 'فحوصات آخر 14 يوم',
-    tUsers: 'المستخدمين', tCars: 'السيارات', cCar: 'السيارة', cGarages: 'كراجات', lastScan: 'آخر فحص', latestFaults: 'أعطال آخر فحص', carHistory: 'تاريخ السيارة بكل الكراجات', garage: 'الكراج', km: (n) => `${n} كم من آخر مسح للأعطال`, carSearch: 'دوّر برقم الشاصي أو الماركة', sharedNote: 'هاي السيارة انفحصت بأكثر من كراج. الكراجات بتشوف تاريخ الفحص والأعطال والقراءات بس، بدون اسم الكراج التاني أو معلومات الزبون. إنت كمدير بتشوف كل إشي.', tFb: 'الملاحظات والمشاكل', tPay: 'الدفع', search: 'دوّر بالاسم، البزنس، الإيميل أو التلفون', all: 'الكل', withIssues: 'عندهم مشاكل',
-    cName: 'الاسم والبزنس', cPhone: 'التلفون', cSub: 'الاشتراك', cScans: 'فحوصات', cIssues: 'مشاكل', cSeen: 'آخر دخول', none: 'ما في نتائج.',
-    details: 'التفاصيل', bizType: 'نوع البزنس', bizId: 'رقم البزنس', address: 'العنوان', biz: { garage: 'كراج ميكانيك', electric: 'كهرباء سيارات', diag: 'فحص وتشخيص', dealer: 'تجارة سيارات', private: 'صاحب سيارة', other: 'غير هيك' }, fullName: 'الاسم', business: 'البزنس', phone: 'التلفون', city: 'البلد', joined: 'سجّل', verified: 'الإيميل متأكّد', notVerified: 'الإيميل مش متأكّد', device: 'الجهاز', lang: 'اللغة',
-    subT: 'الاشتراك', until: 'لحد', trialUntil: 'التجربة لحد', recordPay: 'سجّل دفعة', amount: 'المبلغ (₪)', months: 'أشهر', method: 'طريقة الدفع', mManual: 'يدوي', mTransfer: 'تحويل بنكي', mBit: 'Bit', mCash: 'كاش', save: 'احفظ', markUnpaid: 'علّم مش مدفوع', extendTrial: 'مدّد التجربة 7 أيام', cancelSub: 'الغي الاشتراك',
-    control: 'التحكّم', block: 'وقّف الحساب', unblock: 'رجّع الحساب', makeAdmin: 'اعمله مدير', removeAdmin: 'شيل المدير', reset: 'ابعت إيميل تغيير كلمة السر', adminNote: 'ملاحظة إلك عن المستخدم (بس إنت بتشوفها)', saveNote: 'احفظ الملاحظة',
-    history: 'تاريخ الفحوصات', noScans: 'لسا ما عمل فحص.', noFaults: 'ما في أعطال', feedbackT: 'الملاحظات تبعته', logins: 'آخر دخولات', close: 'سكّر',
-    fbAll: 'الكل', fbDown: 'لايك لتحت', fbUp: 'لايك', fbReport: 'بلاغات', fbOpen: 'مفتوح', fbDone: 'تمّ', markDone: 'علّم تمّ', reopen: 'افتح من جديد', answer: 'جواب المساعد', about: 'عن العطل', noMsg: 'ما كتب إشي',
-    payTotal: 'دخل هالشهر', mYesh: 'יש חשבונית', docNo: 'رقم الإيصال', yeshTitle: 'الدفع عن طريق יש חשבונית', yeshSteps: ['بتكبس «اعمل رابط دفع» عند الكراج، وبتبعتله الرابط بالواتساب أو SMS.', 'الكراج بيدفع ببطاقة على صفحة יש חשבונית، وهي بتطلّع الإيصال وبتبعته لإيميله.', 'יש חשבונית بتخبّر السيرفر بنفس اللحظة: الدفعة بتنكتب هون والاشتراك بتجدّد لحاله.', 'مرّة باليوم السيرفر بيفحص كمان الإيصالات اللي انعملت بإيدك (تحويل، Bit) بيש חשבונית.'], payLink: 'اعمل رابط دفع', payLinkT: 'رابط دفع من יש חשבונית', payLinkNote: 'المبلغ حسب سعر الشهر اللي بتحطّه بالسيرفر.', linksT: 'روابط الدفع', lOpen: 'بستنى الدفع', lPaid: 'اندفع', lFailed: 'ما زبط', copy: 'انسخ الرابط', copied: 'انسخ الرابط', t_link: 'انعمل الرابط وانسخ', demoPaid: 'جرّب: الكراج دفع', monthlyNote: 'خصم شهري أوتوماتيكي ممكن كمان: الكراج بيحفظ البطاقة مرّة، ويש חשבונית بتخصم كل شهر وبتطلّع إيصال.', yeshDemo: 'مثال: آخر دفعة وصلت قبل 12 دقيقة', yeshNever: 'لسا ما انربط', syncNow: 'افحص هسّا', synced: 'خلص الفحص', payCount: 'دفعات هالشهر', owe: 'مين ما دفع', payments: 'الدفعات', date: 'التاريخ', user: 'المستخدم', cMethod: 'الطريقة', cAmount: 'المبلغ', cMonths: 'أشهر', provTitle: 'الدفع الأوتوماتيكي', provNote: 'دفعة كاش أو تحويل برّا יש חשבונית؟ سجّلها بإيدك من صفحة الكراج.',
-    t_saved: 'انحفظ', t_paid: 'انسجّلت الدفعة والاشتراك صار فعّال', t_reset: 'انبعت إيميل تغيير كلمة السر', t_blocked: 'الحساب توقّف', t_unblocked: 'الحساب رجع', t_err: 'صار خطأ، جرّب كمان مرة', ago: (m) => m < 60 ? `قبل ${m} د` : m < 1440 ? `قبل ${Math.round(m / 60)} س` : `قبل ${Math.round(m / 1440)} يوم`, never: 'لسا' },
-  he: { tBrands: 'מותגים', brT: 'לוגואים של מותגים', brNote: 'העלו תמונת לוגו לכל מותג (PNG או JPG, עד 1MB, עדיף רקע שקוף). האפליקציה מציגה אותה כשסורקים רכב מהמותג הזה, ובלי תמונה נשאר הסמל הרגיל שלנו. השתמשו רק בתמונות שמותר לכם להשתמש בהן.', brUp: 'העלאת תמונה', brRep: 'החלפת תמונה', brDel: 'מחיקה', brNone: 'אין תמונה', brOther: 'מותג שלא ברשימה (שם באנגלית)', brAdd: 'הוספה', t_brand: 'הלוגו נשמר', t_brandDel: 'הלוגו נמחק', brBig: 'התמונה צריכה להיות PNG, JPG או WebP ועד 1MB.', cfgT: 'הגדרות האפליקציה (מחירים ומספרי קשר)', cfgNote: 'האפליקציה קוראת את אלה. השאירו ריק אם עוד לא מוכן.', cfgSave: 'שמירת ההגדרות', cfgK: { price_basic: 'מחיר Basic לחודש (₪)', price_plus: 'מחיר Plus לחודש (₪)', price_premium: 'מחיר Premium לחודש (₪)', pay_url_basic: 'קישור תשלום Basic', pay_url_plus: 'קישור תשלום Plus', pay_url_premium: 'קישור תשלום Premium', contact_phone: 'טלפון ליצירת קשר', contact_whatsapp: 'מספר וואטסאפ' }, premium: 'Premium', free: 'חינם', freeUntil: 'חינם עד', grantT: 'תקופה חינם בלי תשלום (Plus או Basic בלבד, ל-Premium אין חינם)', grantPkg: 'החבילה בתקופה החינמית', g1m: 'חודש מהיום', g2m: 'חודשיים מהיום', gFrom: 'מתאריך', gTo: 'עד תאריך', gSave: 'פתיחת התקופה', gRemove: 'ביטול התקופה החינמית', gNone: 'אין תקופה חינמית.', gNow: 'פתוח עכשיו בחינם עד', gLater: 'מתחיל ב', gEnded: 'הסתיים', gBad: 'תאריך הסיום חייב להיות אחרי תאריך ההתחלה.', t_grant: 'התקופה החינמית נשמרה', t_grantOff: 'התקופה החינמית בוטלה', pkgNote: 'Basic: רק סריקת תקלות. Plus: כל הפיצ׳רים. Premium: הכול + לוגו ופרטי המוסך בדוח.', mfaTitle: 'אימות דו־שלבי', mfaNew: 'רק בפעם הראשונה: פתחו את Google Authenticator בטלפון, לחצו +, וסרקו את הקוד. אחר כך הקלידו את 6 הספרות שמופיעות.', mfaAsk: 'פתחו את Google Authenticator והקלידו את 6 הספרות של Haskia Car AI.', mfaCode: 'הקוד מהאפליקציה', mfaBtn: 'אישור', mfaBad: 'הקוד שגוי או שפג תוקפו. נסו את הקוד החדש.', pkg: 'חבילה', basic: 'Basic', plus: 'Plus', toPlus: 'העברה ל־Plus', toBasic: 'העברה ל־Basic', editT: 'עריכת משתמש', newPass: 'סיסמה חדשה (8 תווים לפחות)', setPass: 'שינוי סיסמה', newEmail: 'אימייל חדש', setEmail: 'שינוי אימייל', saveInfo: 'שמירת פרטים', t_pass: 'הסיסמה שונתה', t_email: 'האימייל שונה', t_short: 'הסיסמה צריכה 8 תווים לפחות', idleOut: 'יצאת מהלוח אחרי 30 דקות בלי פעילות.', title: 'לוח ניהול', demo: 'נתוני הדגמה', logout: 'יציאה', lTitle: 'כניסת מנהל', email: 'אימייל', pass: 'סיסמה', enter: 'כניסה', notAdmin: 'החשבון הזה לא מנהל.', badLogin: 'האימייל או הסיסמה לא נכונים.',
-    headline: (n, u) => `יש לך <b>${n}</b> משתמשים, ו־<b>${u}</b> עוד לא שילמו`, users: 'משתמשים', newWeek: 'חדשים השבוע', paid: 'שולם', unpaid: 'לא שולם', trial: 'ניסיון', cancelled: 'בוטל', blocked: 'מושהה', income: 'הכנסה החודש', down: 'דיסלייק', reports: 'דיווחים פתוחים', scans14: 'בדיקות ב־14 הימים האחרונים',
-    tUsers: 'משתמשים', tCars: 'רכבים', cCar: 'רכב', cGarages: 'מוסכים', lastScan: 'בדיקה אחרונה', latestFaults: 'תקלות בבדיקה האחרונה', carHistory: 'היסטוריית הרכב בכל המוסכים', garage: 'מוסך', km: (n) => `${n} ק״מ מאז מחיקת התקלות`, carSearch: 'חיפוש לפי מספר שלדה או יצרן', sharedNote: 'הרכב הזה נבדק ביותר ממוסך אחד. המוסכים רואים רק תאריך, תקלות וקריאות, בלי שם המוסך האחר ובלי פרטי הלקוח. אתה כמנהל רואה הכול.', tFb: 'משובים ובעיות', tPay: 'תשלומים', search: 'חיפוש לפי שם, עסק, אימייל או טלפון', all: 'הכול', withIssues: 'עם בעיות',
-    cName: 'שם ועסק', cPhone: 'טלפון', cSub: 'מנוי', cScans: 'בדיקות', cIssues: 'בעיות', cSeen: 'כניסה אחרונה', none: 'אין תוצאות.',
-    details: 'פרטים', bizType: 'סוג העסק', bizId: 'מספר עוסק', address: 'כתובת', biz: { garage: 'מוסך מכונאות', electric: 'חשמלאי רכב', diag: 'אבחון ובדיקות', dealer: 'סחר רכב', private: 'בעל רכב פרטי', other: 'אחר' }, fullName: 'שם', business: 'עסק', phone: 'טלפון', city: 'עיר', joined: 'נרשם', verified: 'אימייל מאומת', notVerified: 'אימייל לא מאומת', device: 'מכשיר', lang: 'שפה',
-    subT: 'מנוי', until: 'עד', trialUntil: 'ניסיון עד', recordPay: 'רישום תשלום', amount: 'סכום (₪)', months: 'חודשים', method: 'אמצעי תשלום', mManual: 'ידני', mTransfer: 'העברה בנקאית', mBit: 'Bit', mCash: 'מזומן', save: 'שמירה', markUnpaid: 'סימון כלא שולם', extendTrial: 'הארכת ניסיון ב־7 ימים', cancelSub: 'ביטול מנוי',
-    control: 'שליטה', block: 'השהיית חשבון', unblock: 'החזרת חשבון', makeAdmin: 'הפיכה למנהל', removeAdmin: 'הסרת מנהל', reset: 'שליחת מייל לאיפוס סיסמה', adminNote: 'הערה פרטית על המשתמש (רק אתה רואה)', saveNote: 'שמירת הערה',
-    history: 'היסטוריית בדיקות', noScans: 'עוד לא ביצע בדיקה.', noFaults: 'אין תקלות', feedbackT: 'המשובים שלו', logins: 'כניסות אחרונות', close: 'סגירה',
-    fbAll: 'הכול', fbDown: 'דיסלייק', fbUp: 'לייק', fbReport: 'דיווחים', fbOpen: 'פתוח', fbDone: 'טופל', markDone: 'סימון כטופל', reopen: 'פתיחה מחדש', answer: 'תשובת העוזר', about: 'על התקלה', noMsg: 'לא כתב כלום',
-    payTotal: 'הכנסה החודש', mYesh: 'יש חשבונית', docNo: 'מספר קבלה', yeshTitle: 'תשלום דרך יש חשבונית', yeshSteps: ['לוחצים «יצירת קישור תשלום» אצל המוסך ושולחים לו את הקישור בוואטסאפ או SMS.', 'המוסך משלם בכרטיס בעמוד של יש חשבונית, והיא מפיקה קבלה ושולחת למייל שלו.', 'יש חשבונית מודיעה לשרת באותו רגע: התשלום נרשם כאן והמנוי מתחדש לבד.', 'פעם ביום השרת בודק גם קבלות שהופקו ידנית (העברה, Bit) ביש חשבונית.'], payLink: 'יצירת קישור תשלום', payLinkT: 'קישור תשלום מיש חשבונית', payLinkNote: 'הסכום לפי מחיר החודש שמוגדר בשרת.', linksT: 'קישורי תשלום', lOpen: 'ממתין לתשלום', lPaid: 'שולם', lFailed: 'נכשל', copy: 'העתקת הקישור', copied: 'העתקת הקישור', t_link: 'הקישור נוצר והועתק', demoPaid: 'נסה: המוסך שילם', monthlyNote: 'אפשר גם חיוב חודשי אוטומטי: המוסך שומר כרטיס פעם אחת, ויש חשבונית מחייבת כל חודש ומפיקה קבלה.', yeshDemo: 'הדגמה: תשלום אחרון הגיע לפני 12 דקות', yeshNever: 'עוד לא מחובר', syncNow: 'בדיקה עכשיו', synced: 'הבדיקה הסתיימה', payCount: 'תשלומים החודש', owe: 'מי לא שילם', payments: 'תשלומים', date: 'תאריך', user: 'משתמש', cMethod: 'אמצעי', cAmount: 'סכום', cMonths: 'חודשים', provTitle: 'תשלום אוטומטי', provNote: 'תשלום במזומן או העברה מחוץ ליש חשבונית? רושמים ידנית בעמוד המוסך.',
-    t_saved: 'נשמר', t_paid: 'התשלום נרשם והמנוי פעיל', t_reset: 'נשלח מייל לאיפוס סיסמה', t_blocked: 'החשבון הושהה', t_unblocked: 'החשבון הוחזר', t_err: 'משהו השתבש, נסו שוב', ago: (m) => m < 60 ? `לפני ${m} ד׳` : m < 1440 ? `לפני ${Math.round(m / 60)} ש׳` : `לפני ${Math.round(m / 1440)} ימים`, never: 'עדיין לא' },
-  en: { tBrands: 'Brands', brT: 'Brand logos', brNote: 'Upload a logo image for each brand (PNG or JPG, under 1 MB, transparent background preferred). The app shows it when a car of that brand is scanned; without one, our usual badge stays. Only use images you have the right to use.', brUp: 'Upload image', brRep: 'Replace image', brDel: 'Delete', brNone: 'No image', brOther: 'Brand not in the list (English name)', brAdd: 'Add', t_brand: 'Logo saved', t_brandDel: 'Logo deleted', brBig: 'The image must be PNG, JPG or WebP and under 1 MB.', cfgT: 'App settings (prices and contact numbers)', cfgNote: 'The app reads these. Leave a box empty if it is not ready yet.', cfgSave: 'Save settings', cfgK: { price_basic: 'Basic price per month (₪)', price_plus: 'Plus price per month (₪)', price_premium: 'Premium price per month (₪)', pay_url_basic: 'Basic payment link', pay_url_plus: 'Plus payment link', pay_url_premium: 'Premium payment link', contact_phone: 'Contact phone', contact_whatsapp: 'WhatsApp number' }, premium: 'Premium', free: 'Free', freeUntil: 'Free until', grantT: 'Free period without payment (Plus or Basic only; no free Premium)', grantPkg: 'Package during the free period', g1m: '1 month from today', g2m: '2 months from today', gFrom: 'From', gTo: 'Until', gSave: 'Open the period', gRemove: 'Remove free period', gNone: 'No free period.', gNow: 'Free right now until', gLater: 'Starts', gEnded: 'Ended', gBad: 'The end date must be after the start date.', t_grant: 'Free period saved', t_grantOff: 'Free period removed', pkgNote: 'Basic: fault scan only. Plus: all features. Premium: everything + garage logo and details on the report.', mfaTitle: 'Two-step check', mfaNew: 'First time only: open Google Authenticator on your phone, tap +, and scan this code. Then type the 6 digits it shows.', mfaAsk: 'Open Google Authenticator and type the 6 digits for Haskia Car AI.', mfaCode: 'Code from the app', mfaBtn: 'Confirm', mfaBad: 'The code is wrong or expired. Try the new code.', pkg: 'Package', basic: 'Basic', plus: 'Plus', toPlus: 'Move to Plus', toBasic: 'Move to Basic', editT: 'Edit user', newPass: 'New password (8+ characters)', setPass: 'Change password', newEmail: 'New email', setEmail: 'Change email', saveInfo: 'Save details', t_pass: 'Password changed', t_email: 'Email changed', t_short: 'The password needs 8 or more characters', idleOut: 'Signed out after 30 minutes without activity.', title: 'Admin dashboard', demo: 'Sample data', logout: 'Sign out', lTitle: 'Admin sign-in', email: 'Email', pass: 'Password', enter: 'Sign in', notAdmin: 'This account is not an admin.', badLogin: 'Email or password is wrong.',
-    headline: (n, u) => `You have <b>${n}</b> users, and <b>${u}</b> haven't paid yet`, users: 'Users', newWeek: 'new this week', paid: 'Paid', unpaid: 'Not paid', trial: 'Trial', cancelled: 'Cancelled', blocked: 'Paused', income: 'Income this month', down: 'Thumbs down', reports: 'Open reports', scans14: 'Scans in the last 14 days',
-    tUsers: 'Users', tCars: 'Cars', cCar: 'Car', cGarages: 'Garages', lastScan: 'Last scan', latestFaults: 'Latest faults', carHistory: 'Car history across all garages', garage: 'Garage', km: (n) => `${n} km since faults were last cleared`, carSearch: 'Search by VIN or make', sharedNote: 'This car was scanned at more than one garage. Garages see only the date, faults and readings, never the other garage name or customer details. As admin you see everything.', tFb: 'Feedback & problems', tPay: 'Payments', search: 'Search by name, business, email or phone', all: 'All', withIssues: 'With problems',
-    cName: 'Name & business', cPhone: 'Phone', cSub: 'Subscription', cScans: 'Scans', cIssues: 'Problems', cSeen: 'Last seen', none: 'No results.',
-    details: 'Details', bizType: 'Business type', bizId: 'Business number', address: 'Address', biz: { garage: 'Mechanic garage', electric: 'Auto electrician', diag: 'Diagnostics', dealer: 'Car dealer', private: 'Car owner', other: 'Other' }, fullName: 'Name', business: 'Business', phone: 'Phone', city: 'City', joined: 'Joined', verified: 'Email confirmed', notVerified: 'Email not confirmed', device: 'Device', lang: 'Language',
-    subT: 'Subscription', until: 'until', trialUntil: 'Trial until', recordPay: 'Record a payment', amount: 'Amount (₪)', months: 'Months', method: 'Method', mManual: 'Manual', mTransfer: 'Bank transfer', mBit: 'Bit', mCash: 'Cash', save: 'Save', markUnpaid: 'Mark not paid', extendTrial: 'Extend trial 7 days', cancelSub: 'Cancel subscription',
-    control: 'Control', block: 'Pause account', unblock: 'Restore account', makeAdmin: 'Make admin', removeAdmin: 'Remove admin', reset: 'Send password reset email', adminNote: 'Private note about this user (only you see it)', saveNote: 'Save note',
-    history: 'Scan history', noScans: 'No scans yet.', noFaults: 'No faults', feedbackT: 'Their feedback', logins: 'Recent sign-ins', close: 'Close',
-    fbAll: 'All', fbDown: 'Thumbs down', fbUp: 'Thumbs up', fbReport: 'Reports', fbOpen: 'Open', fbDone: 'Done', markDone: 'Mark done', reopen: 'Reopen', answer: 'Assistant answer', about: 'About fault', noMsg: 'No message',
-    payTotal: 'Income this month', mYesh: 'Yesh Invoice', docNo: 'Receipt no.', yeshTitle: 'Payments through Yesh Invoice', yeshSteps: ['Press “Make payment link” on the garage and send it the link by WhatsApp or SMS.', 'The garage pays by card on the Yesh Invoice page, which issues the receipt and emails it.', 'Yesh Invoice tells the server at once: the payment is recorded here and the subscription renews.', 'Once a day the server also checks receipts issued by hand (transfer, Bit) in Yesh Invoice.'], payLink: 'Make payment link', payLinkT: 'Yesh Invoice payment link', payLinkNote: 'The amount follows the monthly price set on the server.', linksT: 'Payment links', lOpen: 'Waiting for payment', lPaid: 'Paid', lFailed: 'Failed', copy: 'Copy link', copied: 'Copy link', t_link: 'Link made and copied', demoPaid: 'Try: the garage paid', monthlyNote: 'Automatic monthly charging is possible too: the garage saves its card once, and Yesh Invoice charges each month and issues a receipt.', yeshDemo: 'Sample: last payment arrived 12 minutes ago', yeshNever: 'Not connected yet', syncNow: 'Check now', synced: 'Check finished', payCount: 'Payments this month', owe: "Who hasn't paid", payments: 'Payments', date: 'Date', user: 'User', cMethod: 'Method', cAmount: 'Amount', cMonths: 'Months', provTitle: 'Automatic payments', provNote: 'Cash or a transfer outside Yesh Invoice? Record it by hand on the garage page.',
-    t_saved: 'Saved', t_paid: 'Payment recorded and subscription active', t_reset: 'Password reset email sent', t_blocked: 'Account paused', t_unblocked: 'Account restored', t_err: 'Something went wrong, try again', ago: (m) => m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`, never: 'never' },
+// ---------- words: [Arabic (فصحى), Hebrew, English] ----------
+const L = {
+  app: ['لوحة التحكّم', 'לוח בקרה', 'Admin dashboard'], nHome: ['الرئيسية', 'ראשי', 'Home'], nUsers: ['المشتركون', 'מנויים', 'Subscribers'], nCars: ['السيارات والسجل', 'רכבים והיסטוריה', 'Cars & history'], nFb: ['الآراء والبلاغات', 'משובים ודיווחים', 'Feedback & reports'], nPay: ['الدفعات', 'תשלומים', 'Payments'], nSys: ['فحص النظام', 'בדיקת מערכת', 'System check'], nBrands: ['شعارات الماركات', 'לוגואים של מותגים', 'Brand logos'], nSet: ['الإعدادات', 'הגדרות', 'Settings'],
+  light: ['فاتح', 'בהיר', 'Light'], dark: ['داكن', 'כהה', 'Dark'], auto: ['تلقائي', 'אוטו׳', 'Auto'], logout: ['تسجيل الخروج', 'יציאה', 'Sign out'], refresh: ['تحديث', 'רענון', 'Refresh'], loading: ['جارٍ التحميل…', 'טוען…', 'Loading…'],
+  lTitle: ['دخول المدير', 'כניסת מנהל', 'Admin sign-in'], email: ['البريد الإلكتروني', 'אימייל', 'Email'], pass: ['كلمة المرور', 'סיסמה', 'Password'], enter: ['دخول', 'כניסה', 'Sign in'],
+  badLogin: ['البريد أو كلمة المرور غير صحيحة.', 'האימייל או הסיסמה שגויים.', 'Wrong email or password.'], notAdmin: ['هذا الحساب ليس حساب مدير.', 'החשבון הזה אינו חשבון מנהל.', 'This account is not an admin.'], idleOut: ['خرجتَ تلقائيًا بعد 30 دقيقة دون نشاط.', 'יצאת אוטומטית אחרי 30 דקות ללא פעילות.', 'Signed out after 30 minutes without activity.'],
+  mfaTitle: ['رمز التحقق', 'קוד אימות', 'Verification code'], mfaCode: ['الرمز المكوّن من 6 أرقام', 'קוד בן 6 ספרות', '6-digit code'], mfaBtn: ['تحقّق', 'אימות', 'Verify'],
+  mfaAsk: ['افتح تطبيق المصادقة واكتب الرمز الظاهر لـ Haskia Car AI.', 'פתח את אפליקציית האימות והקלד את הקוד של Haskia Car AI.', 'Open your authenticator app and type the Haskia Car AI code.'],
+  mfaNew: ['أول مرة: امسح الرمز بتطبيق مصادقة (مثل Google Authenticator)، ثم اكتب الرمز المكوّن من 6 أرقام.', 'פעם ראשונה: סרוק את הקוד באפליקציית אימות (למשל Google Authenticator) והקלד את הקוד בן 6 הספרות.', 'First time: scan the code with an authenticator app (e.g. Google Authenticator), then type the 6-digit code.'],
+  mfaBad: ['الرمز غير صحيح، حاول مرة أخرى.', 'הקוד שגוי, נסה שוב.', 'Wrong code, try again.'],
+  st_active: ['مدفوع', 'שולם', 'Paid'], st_due: ['يستحق قريبًا', 'לתשלום בקרוב', 'Due soon'], st_unpaid: ['غير مدفوع', 'לא שולם', 'Not paid'], st_trial: ['تجربة مجانية', 'ניסיון', 'Trial'], st_free: ['فترة مجانية', 'תקופה חינם', 'Free period'], st_cancelled: ['ملغى', 'בוטל', 'Cancelled'], st_blocked: ['موقوف', 'מושהה', 'Paused'],
+  basic: ['أساسية', 'בסיסית', 'Basic'], plus: ['بلس', 'פלוס', 'Plus'], premium: ['بريميوم', 'פרימיום', 'Premium'], admin: ['مدير', 'מנהל', 'Admin'],
+  kUsers: ['المشتركون', 'מנויים', 'Subscribers'], kNew: ['جدد هذا الأسبوع', 'חדשים השבוע', 'new this week'], kIncome: ['دخل هذا الشهر', 'הכנסה החודש', 'Income this month'], kReports: ['بلاغات مفتوحة', 'דיווחים פתוחים', 'Open reports'], scans14: ['الفحوصات في آخر 14 يومًا', 'בדיקות ב־14 הימים האחרונים', 'Scans in the last 14 days'],
+  attention: ['يحتاج إلى انتباهك', 'דורש את תשומת לבך', 'Needs your attention'], allGood: ['لا شيء يحتاج إلى انتباهك الآن.', 'אין כרגע דבר שדורש טיפול.', 'Nothing needs you right now.'], sysLast: ['آخر فحص للنظام', 'בדיקת מערכת אחרונה', 'Last system check'], viewAll: ['عرض الكل', 'הצג הכול', 'View all'], pkgMix: ['توزيع الباقات', 'חלוקת חבילות', 'Package mix'], openRep: ['بلاغ مفتوح', 'דיווח פתוח', 'Open report'],
+  search: ['ابحث بالاسم أو الكراج أو البريد أو الهاتف أو اللوحة أو رقم الشاصي', 'חיפוש לפי שם, מוסך, אימייל, טלפון, לוחית או שלדה', 'Search by name, garage, email, phone, plate or VIN'],
+  fAll: ['الكل', 'הכול', 'All'], fIssues: ['لديهم مشكلات', 'עם בעיות', 'With problems'], allPkgs: ['كل الباقات', 'כל החבילות', 'All packages'],
+  cCust: ['الزبون', 'לקוח', 'Customer'], cPhone: ['الهاتف', 'טלפון', 'Phone'], cStatus: ['الحالة', 'סטטוס', 'Status'], cPkg: ['الباقة', 'חבילה', 'Package'], cUntil: ['مدفوع حتى', 'שולם עד', 'Paid until'], cScans: ['الفحوصات', 'בדיקות', 'Scans'], cSeen: ['آخر دخول', 'כניסה אחרונה', 'Last seen'],
+  export: ['تصدير إلى Excel', 'ייצוא לאקסל', 'Export to Excel'], none: ['لا توجد نتائج.', 'אין תוצאות.', 'No results.'],
+  back: ['رجوع إلى المشتركين', 'חזרה למנויים', 'Back to subscribers'], call: ['اتصال', 'חיוג', 'Call'], wa: ['واتساب', 'וואטסאפ', 'WhatsApp'], mail: ['بريد', 'מייל', 'Email'],
+  tOv: ['نظرة عامة', 'סקירה', 'Overview'], tSub: ['الاشتراك والدفعات', 'מנוי ותשלומים', 'Subscription & payments'], tNotes: ['الملاحظات', 'הערות', 'Notes'], tCars: ['السيارات والفحوصات', 'רכבים ובדיקות', 'Cars & scans'], tFb: ['الآراء والدخول', 'משובים וכניסות', 'Feedback & sign-ins'], tInfo: ['البيانات', 'פרטים', 'Details'], tCtl: ['التحكّم', 'שליטה', 'Control'],
+  kPaidUntil: ['مدفوع حتى', 'שולם עד', 'Paid until'], kTotalPaid: ['مجموع ما دفع', 'סך הכול שולם', 'Total paid'], kCars: ['سيارات محفوظة', 'רכבים שמורים', 'Saved cars'], kAiToday: ['أسئلة الذكاء اليوم', 'שאלות AI היום', 'AI questions today'],
+  details: ['تفاصيل الحساب', 'פרטי החשבון', 'Account details'], fullName: ['الاسم', 'שם', 'Name'], business: ['اسم الكراج', 'שם המוסך', 'Garage name'], bizType: ['نوع العمل', 'סוג העסק', 'Business type'], bizId: ['رقم المشغّل', 'מספר עוסק', 'Business number'], city: ['المدينة', 'עיר', 'City'], address: ['العنوان', 'כתובת', 'Address'], lang: ['اللغة', 'שפה', 'Language'], device: ['الجهاز', 'מכשיר', 'Device'], joined: ['تاريخ التسجيل', 'תאריך הרשמה', 'Joined'], verified: ['البريد مؤكَّد', 'אימייל מאומת', 'Email confirmed'], notVerified: ['البريد غير مؤكَّد', 'אימייל לא מאומת', 'Email not confirmed'],
+  lastNote: ['آخر ملاحظة', 'הערה אחרונה', 'Latest note'], lastPay: ['آخر دفعة', 'תשלום אחרון', 'Latest payment'], lastScans: ['آخر الفحوصات', 'בדיקות אחרונות', 'Latest scans'], noNotes: ['لا توجد ملاحظات بعد.', 'אין הערות עדיין.', 'No notes yet.'], noPays: ['لم تُسجَّل دفعات بعد.', 'לא נרשמו תשלומים.', 'No payments yet.'], noScans: ['لم يُجرِ فحصًا بعد.', 'עוד לא ביצע בדיקה.', 'No scans yet.'], noFaults: ['لا أعطال', 'אין תקלות', 'No faults'], noCars: ['لا توجد سيارات محفوظة.', 'אין רכבים שמורים.', 'No saved cars.'],
+  payState: ['حالة الدفع', 'מצב תשלום', 'Payment status'], recordPay: ['تسجيل دفعة', 'רישום תשלום', 'Record a payment'], amount: ['المبلغ (₪)', 'סכום (₪)', 'Amount (₪)'], months: ['عدد الأشهر', 'חודשים', 'Months'], method: ['طريقة الدفع', 'אמצעי תשלום', 'Method'], payDate: ['تاريخ الدفع', 'תאריך תשלום', 'Payment date'], receipt: ['رقم الإيصال', 'מספר קבלה', 'Receipt no.'], note: ['ملاحظة', 'הערה', 'Note'], save: ['حفظ', 'שמירה', 'Save'],
+  m_cash: ['نقدًا', 'מזומן', 'Cash'], m_transfer: ['تحويل بنكي', 'העברה בנקאית', 'Bank transfer'], m_bit: ['Bit', 'Bit', 'Bit'], m_card: ['بطاقة ائتمان', 'כרטיס אשראי', 'Credit card'], m_check: ['شيك', 'צ׳ק', 'Cheque'], m_manual: ['يدوي', 'ידני', 'Manual'], m_yesh: ['تلقائي (יש חשבונית)', 'אוטומטי (יש חשבונית)', 'Automatic (Yesh Invoice)'],
+  payNote: ['يُمدَّد الاشتراك من آخر تاريخ مدفوع إن كان ساريًا، وإلا من تاريخ الدفع. عند ربط نظام الدفع ستظهر الدفعات التلقائية هنا أيضًا.', 'המנוי מוארך מתאריך הסיום הנוכחי אם הוא בתוקף, אחרת מתאריך התשלום. כשמערכת התשלום תחובר, גם תשלומים אוטומטיים יופיעו כאן.', 'The subscription is extended from the current end date if still valid, otherwise from the payment date. Once the payment system is connected, automatic payments will show here too.'],
+  payHist: ['سجل الدفعات', 'היסטוריית תשלומים', 'Payment history'], date: ['التاريخ', 'תאריך', 'Date'], period: ['الفترة', 'תקופה', 'Period'], del: ['حذف', 'מחיקה', 'Delete'], delPayQ: ['حذف هذه الدفعة؟ لن يتغيّر تاريخ «مدفوع حتى» تلقائيًا، ويمكنك تعديله يدويًا.', 'למחוק את התשלום? תאריך «שולם עד» לא ישתנה אוטומטית, אפשר לערוך אותו ידנית.', 'Delete this payment? "Paid until" will not change by itself; you can edit it by hand.'],
+  pkgNote: ['الباقة المدفوعة لهذا الزبون. الفترة المجانية أدناه تعلو عليها مؤقتًا.', 'החבילה בתשלום של הלקוח. תקופה חינם למטה גוברת עליה זמנית.', 'The customer\'s paid package. A free period below overrides it for a while.'],
+  grantT: ['فترة مجانية', 'תקופה חינם', 'Free period'], grantPkg: ['الباقة المجانية', 'החבילה בחינם', 'Free package'], gFrom: ['من', 'מ־', 'From'], gTo: ['إلى', 'עד', 'To'], g1m: ['شهر من اليوم', 'חודש מהיום', '1 month from today'], g2m: ['شهران من اليوم', 'חודשיים מהיום', '2 months from today'], gSave: ['حفظ الفترة', 'שמירת התקופה', 'Save period'], gRemove: ['إلغاء الفترة المجانية', 'ביטול התקופה', 'Remove free period'], gNone: ['لا توجد فترة مجانية.', 'אין תקופה חינם.', 'No free period.'], gNow: ['مجانًا حتى', 'חינם עד', 'Free until'], gLater: ['تبدأ في', 'מתחילה ב־', 'Starts'], gEnded: ['انتهت في', 'הסתיימה ב־', 'Ended'], gBad: ['اختر تاريخ نهاية بعد تاريخ البداية.', 'בחר תאריך סיום אחרי תאריך ההתחלה.', 'Pick an end date after the start date.'], gNoPrem: ['البريميوم لا يُعطى مجانًا.', 'פרימיום לא ניתן בחינם.', 'Premium is never free.'],
+  datesT: ['تعديل التواريخ يدويًا', 'עריכת תאריכים ידנית', 'Edit dates by hand'], subStatus: ['حالة الاشتراك', 'מצב מנוי', 'Subscription state'], ss_trial: ['تجربة', 'ניסיון', 'Trial'], ss_active: ['فعّال', 'פעיל', 'Active'], ss_unpaid: ['غير مدفوع', 'לא שולם', 'Not paid'], ss_cancelled: ['ملغى', 'בוטל', 'Cancelled'], trialUntil: ['التجربة حتى', 'ניסיון עד', 'Trial until'], paidUntil: ['مدفوع حتى', 'שולם עד', 'Paid until'], saveDates: ['حفظ التواريخ', 'שמירת תאריכים', 'Save dates'],
+  linkT: ['رابط دفع (יש חשבונית)', 'קישור תשלום (יש חשבונית)', 'Payment link (Yesh Invoice)'], makeLink: ['إنشاء رابط دفع', 'יצירת קישור תשלום', 'Make payment link'], linkNote: ['يعمل بعد ربط حساب יש חשבונית بالخادم.', 'יעבוד אחרי חיבור חשבון יש חשבונית לשרת.', 'Works once the Yesh Invoice account is connected to the server.'], copy: ['نسخ', 'העתקה', 'Copy'], lOpen: ['بانتظار الدفع', 'ממתין לתשלום', 'Waiting'], lPaid: ['مدفوع', 'שולם', 'Paid'], lFailed: ['فشل', 'נכשל', 'Failed'],
+  addNote: ['إضافة ملاحظة', 'הוספת הערה', 'Add note'], notePh: ['مثلًا: اتصلتُ به ووعد بالدفع يوم الأحد', 'למשל: התקשרתי, הבטיח לשלם ביום ראשון', 'e.g. Called, promised to pay on Sunday'], pinned: ['ملاحظة ثابتة (تظهر أعلى صفحة الزبون)', 'הערה קבועה (מופיעה בראש דף הלקוח)', 'Pinned note (shown at the top of the page)'], delNoteQ: ['حذف هذه الملاحظة؟', 'למחוק את ההערה?', 'Delete this note?'],
+  savedCars: ['السيارات المحفوظة لدى الكراج', 'הרכבים השמורים במוסך', 'Cars saved by the garage'], plate: ['اللوحة', 'לוחית', 'Plate'], vin: ['رقم الشاصي', 'מספר שלדה', 'VIN'], owner: ['زبون الكراج', 'לקוח המוסך', 'Garage\'s customer'], history: ['سجل الفحوصات', 'היסטוריית בדיקות', 'Scan history'],
+  theirFb: ['آراؤه وبلاغاته', 'המשובים והדיווחים שלו', 'Their feedback and reports'], logins: ['آخر مرات الدخول', 'כניסות אחרונות', 'Recent sign-ins'],
+  editT: ['تعديل البيانات', 'עריכת פרטים', 'Edit details'], saveInfo: ['حفظ البيانات', 'שמירת פרטים', 'Save details'], newEmail: ['بريد إلكتروني جديد', 'אימייל חדש', 'New email'], setEmail: ['تغيير البريد', 'שינוי אימייל', 'Change email'], newPass: ['كلمة مرور جديدة (8 أحرف على الأقل)', 'סיסמה חדשה (לפחות 8 תווים)', 'New password (at least 8 characters)'], setPass: ['تغيير كلمة المرور', 'שינוי סיסמה', 'Change password'], logoT: ['شعار الكراج (بريميوم)', 'לוגו המוסך (פרימיום)', 'Garage logo (Premium)'], logoNone: ['لا يوجد شعار.', 'אין לוגו.', 'No logo.'], logoUp: ['رفع شعار', 'העלאת לוגו', 'Upload logo'], logoDel: ['حذف الشعار', 'מחיקת הלוגו', 'Remove logo'],
+  accessT: ['الوصول إلى الحساب', 'גישה לחשבון', 'Account access'], block: ['إيقاف الحساب', 'השהיית החשבון', 'Pause account'], unblock: ['إعادة تفعيل الحساب', 'החזרת החשבון', 'Restore account'], blockQ: ['إيقاف حساب هذا الزبون؟', 'להשהות את החשבון של הלקוח?', 'Pause this customer\'s account?'], blockNote: ['الإيقاف يمنع الدخول إلى التطبيق ويُخرجه من كل الأجهزة خلال ساعة على الأكثر.', 'ההשהיה חוסמת כניסה לאפליקציה ומנתקת מכל המכשירים תוך שעה לכל היותר.', 'Pausing blocks sign-in and signs them out of every device within an hour at most.'], signout: ['إخراجه من كل الأجهزة', 'ניתוק מכל המכשירים', 'Sign out of all devices'],
+  emailT: ['البريد وكلمة المرور', 'אימייל וסיסמה', 'Email and password'], confirmEmail: ['تأكيد البريد يدويًا', 'אימות אימייל ידני', 'Confirm email by hand'], resend: ['إعادة إرسال رسالة التأكيد', 'שליחה חוזרת של מייל אימות', 'Resend confirmation email'], reset: ['إرسال رابط تغيير كلمة المرور', 'שליחת קישור לאיפוס סיסמה', 'Send password reset link'],
+  roleT: ['الصلاحيات', 'הרשאות', 'Permissions'], makeAdmin: ['تعيينه مديرًا', 'הפיכה למנהל', 'Make admin'], removeAdmin: ['إزالة صلاحية المدير', 'הסרת הרשאת מנהל', 'Remove admin'],
+  aiT: ['المساعد الذكي', 'העוזר החכם', 'AI assistant'], aiReset: ['تصفير عدّاد اليوم', 'איפוס המונה של היום', 'Reset today\'s count'], aiLimit: ['الحد اليومي للأسئلة (فارغ = الحد العادي 150)', 'מכסה יומית לשאלות (ריק = 150 הרגיל)', 'Daily question limit (empty = normal 150)'],
+  dangerT: ['منطقة خطرة', 'אזור מסוכן', 'Danger zone'], delUser: ['حذف الحساب نهائيًا', 'מחיקת החשבון לצמיתות', 'Delete account for good'], delUserNote: ['يحذف الحساب وكل فحوصاته وسياراته وملاحظاته ودفعاته. لا يمكن التراجع.', 'מוחק את החשבון וכל הבדיקות, הרכבים, ההערות והתשלומים שלו. אי אפשר לבטל.', 'Deletes the account and all its scans, cars, notes and payments. Cannot be undone.'], delUserQ: ['لتأكيد الحذف النهائي اكتب البريد الإلكتروني للزبون:', 'לאישור המחיקה הקלד את האימייל של הלקוח:', 'To confirm, type the customer\'s email:'], typeMismatch: ['النص لا يطابق البريد، لم يُحذف شيء.', 'הטקסט לא תואם, לא נמחק כלום.', 'That doesn\'t match the email; nothing was deleted.'], delAdminFirst: ['أزل صلاحية المدير أولًا.', 'הסר קודם את הרשאת המנהל.', 'Remove admin rights first.'],
+  t_saved: ['تم الحفظ', 'נשמר', 'Saved'], t_err: ['حدث خطأ، حاول مرة أخرى', 'משהו השתבש, נסו שוב', 'Something went wrong, try again'], t_paid: ['سُجّلت الدفعة وفُعّل الاشتراك', 'התשלום נרשם והמנוי פעיל', 'Payment recorded, subscription active'], t_reset: ['أُرسل رابط تغيير كلمة المرور', 'נשלח קישור לאיפוס', 'Reset link sent'], t_resend: ['أُرسلت رسالة التأكيد', 'מייל האימות נשלח', 'Confirmation email sent'], t_blocked: ['أُوقف الحساب', 'החשבון הושהה', 'Account paused'], t_unblocked: ['أُعيد تفعيل الحساب', 'החשבון הוחזר', 'Account restored'], t_signout: ['أُخرج من كل الأجهزة', 'נותק מכל המכשירים', 'Signed out everywhere'], t_deleted: ['حُذف الحساب', 'החשבון נמחק', 'Account deleted'], t_email: ['تغيّر البريد', 'האימייל שונה', 'Email changed'], t_pass: ['تغيّرت كلمة المرور', 'הסיסמה שונתה', 'Password changed'], t_short: ['كلمة المرور قصيرة جدًا', 'הסיסמה קצרה מדי', 'Password too short'], t_link: ['نُسخ الرابط', 'הקישור הועתק', 'Link copied'], t_confirmed: ['تأكّد البريد', 'האימייל אומת', 'Email confirmed'], t_ai: ['صُفّر العدّاد', 'המונה אופס', 'Count reset'], t_grant: ['حُفظت الفترة المجانية', 'התקופה נשמרה', 'Free period saved'], t_grantOff: ['أُلغيت الفترة المجانية', 'התקופה בוטלה', 'Free period removed'], t_note: ['أُضيفت الملاحظة', 'ההערה נוספה', 'Note added'], t_logo: ['حُفظ الشعار', 'הלוגו נשמר', 'Logo saved'],
+  ok: ['تأكيد', 'אישור', 'Confirm'], cancel: ['إلغاء', 'ביטול', 'Cancel'], close: ['إغلاق', 'סגירה', 'Close'],
+  carSearch: ['ابحث برقم الشاصي أو الماركة', 'חיפוש לפי שלדה או יצרן', 'Search by VIN or make'], cCar: ['السيارة', 'רכב', 'Car'], cGarages: ['الكراجات', 'מוסכים', 'Garages'], lastScan: ['آخر فحص', 'בדיקה אחרונה', 'Last scan'], latestFaults: ['أعطال آخر فحص', 'תקלות בבדיקה האחרונה', 'Latest faults'], carHistory: ['سجل السيارة في كل الكراجات', 'היסטוריית הרכב בכל המוסכים', 'Car history across all garages'], sharedNote: ['فُحصت هذه السيارة في أكثر من كراج. الكراجات ترى تاريخ الفحص والأعطال وأسماء الكراجات فقط، دون بيانات زبائن غيرها. أنت كمدير ترى كل شيء.', 'הרכב נבדק ביותר ממוסך אחד. המוסכים רואים תאריך, תקלות ושמות מוסכים בלבד, בלי פרטי לקוחות של אחרים. כמנהל אתה רואה הכול.', 'This car was scanned at more than one garage. Garages see dates, faults and garage names only, never other garages\' customer details. As admin you see everything.'],
+  fbOpen: ['مفتوح', 'פתוח', 'Open'], fbDown: ['إعجاب سلبي', 'דיסלייק', 'Thumbs down'], fbUp: ['إعجاب', 'לייק', 'Thumbs up'], fbReport: ['بلاغات', 'דיווחים', 'Reports'], fbDone: ['تمّت المعالجة', 'טופל', 'Done'], markDone: ['تمّت المعالجة', 'סימון כטופל', 'Mark done'], reopen: ['إعادة فتح', 'פתיחה מחדש', 'Reopen'], answer: ['إجابة المساعد', 'תשובת העוזר', 'Assistant answer'], noMsg: ['لم يكتب شيئًا', 'לא כתב כלום', 'No message'],
+  owe: ['غير مدفوع أو يستحق قريبًا', 'לא שולם או לתשלום בקרוב', 'Not paid or due soon'], payments: ['كل الدفعات', 'כל התשלומים', 'All payments'], payCount: ['دفعات هذا الشهر', 'תשלומים החודש', 'Payments this month'], yeshTitle: ['الدفع التلقائي', 'תשלום אוטומטי', 'Automatic payments'],
+  yeshInfo: ['بعد ربط نظام الدفع: عند نهاية الشهر يُنقل الزبون إلى صفحة دفع مرتبطة بحسابه، وعند نجاح الدفع يسجّل الخادم الدفعة هنا ويمدّد الاشتراك تلقائيًا. حتى ذلك الحين سجّل الدفعات النقدية واليدوية من صفحة الزبون.', 'אחרי חיבור מערכת התשלום: בסוף החודש הלקוח מועבר לדף תשלום שמקושר לחשבון שלו, וכשהתשלום מצליח השרת רושם אותו כאן ומאריך את המנוי לבד. עד אז רשום תשלומים במזומן וידניים מדף הלקוח.', 'Once the payment system is connected: at month end the customer is sent to a payment page linked to their account, and when payment succeeds the server records it here and extends the subscription. Until then, record cash and manual payments from the customer page.'],
+  lastSync: ['آخر مزامنة', 'סנכרון אחרון', 'Last sync'], syncNow: ['مزامنة الآن', 'סנכרון עכשיו', 'Sync now'], never: ['لم تحدث بعد', 'עדיין לא', 'not yet'],
+  sysT: ['فحص النظام اليومي', 'בדיקת מערכת יומית', 'Daily system check'], sysNote: ['كل يوم الساعة 6:30 صباحًا ينشئ الخادم مستخدمًا تجريبيًا، يدخل ويجرّب الأجزاء الأساسية (الحفظ، السجل، الصلاحيات، المساعد الذكي)، ثم يحذفه. تصلك النتيجة في رسالة الساعة 7.', 'כל יום ב־6:30 השרת יוצר משתמש ניסיון, נכנס ובודק את החלקים העיקריים (שמירה, היסטוריה, הרשאות, העוזר החכם) ומוחק אותו. התוצאה מגיעה במייל של 7.', 'Every day at 6:30 the server creates a test user, signs in, tries the main parts (saving, history, permissions, AI assistant), then deletes it. The result reaches you in the 7:00 email.'], sysOk: ['كل شيء يعمل', 'הכול תקין', 'All working'], sysBad: ['يوجد خلل', 'יש תקלה', 'Something failed'], sysRun: ['قيد التشغيل', 'רץ', 'Running'], sysNone: ['لم يُشغَّل الفحص بعد.', 'הבדיקה עוד לא רצה.', 'No check has run yet.'], steps: ['الخطوات', 'שלבים', 'Steps'], runs: ['آخر التشغيلات', 'הרצות אחרונות', 'Recent runs'], passed: ['نجح', 'עבר', 'Passed'], failedW: ['فشل', 'נכשל', 'Failed'], backupT: ['النسخ الاحتياطي', 'גיבוי', 'Backups'], backupNote: ['نسخة احتياطية يومية للتطبيق كله (قاعدة البيانات والملفات والإعدادات) إلى مستودع GitHub خاص، تُحفظ لمدة 30 يومًا.', 'גיבוי יומי של כל האפליקציה (מסד נתונים, קבצים והגדרות) למאגר GitHub פרטי, נשמר 30 יום.', 'Daily backup of the whole app (database, files and settings) to a private GitHub repository, kept for 30 days.'],
+  brNote: ['ارفع صورة شعار لكل ماركة (PNG أو JPG أو WebP، أقل من 1 ميغابايت، ويفضَّل خلفية شفافة). يعرضها التطبيق عند فحص سيارة من هذه الماركة، وإن لم توجد صورة يبقى الشعار العام. استخدم فقط صورًا يحق لك استخدامها.', 'העלו תמונת לוגו לכל מותג (PNG, JPG או WebP, עד 1MB, עדיף רקע שקוף). האפליקציה מציגה אותה כשסורקים רכב מהמותג, ובלי תמונה נשאר הסמל הרגיל. השתמשו רק בתמונות שמותר לכם.', 'Upload a logo for each brand (PNG, JPG or WebP, under 1 MB, transparent background preferred). The app shows it when a car of that brand is scanned; without one, our usual badge stays. Only use images you have the right to use.'], brUp: ['رفع صورة', 'העלאת תמונה', 'Upload image'], brRep: ['استبدال الصورة', 'החלפת תמונה', 'Replace image'], brDel: ['حذف', 'מחיקה', 'Delete'], brNone: ['لا توجد صورة', 'אין תמונה', 'No image'], brOther: ['ماركة غير موجودة في القائمة (الاسم بالإنجليزية)', 'מותג שלא ברשימה (שם באנגלית)', 'Brand not in the list (English name)'], brAdd: ['إضافة', 'הוספה', 'Add'], brBig: ['يجب أن تكون الصورة PNG أو JPG أو WebP وأقل من 1 ميغابايت.', 'התמונה חייבת להיות PNG, JPG או WebP ועד 1MB.', 'The image must be PNG, JPG or WebP and under 1 MB.'], t_brand: ['حُفظ الشعار', 'הלוגו נשמר', 'Logo saved'], t_brandDel: ['حُذف الشعار', 'הלוגו נמחק', 'Logo deleted'],
+  cfgT: ['إعدادات التطبيق: الأسعار وأرقام التواصل', 'הגדרות האפליקציה: מחירים ומספרי קשר', 'App settings: prices and contact numbers'], cfgNote: ['تظهر في التطبيق داخل نافذة الاشتراك. اترك الحقل فارغًا لإخفائه.', 'מוצגים באפליקציה בחלון המנוי. השאירו ריק כדי להסתיר.', 'Shown in the app\'s subscribe window. Leave a field empty to hide it.'], cfgSave: ['حفظ الإعدادات', 'שמירת הגדרות', 'Save settings'],
+  secT: ['الأمان', 'אבטחה', 'Security'], secNote: ['الدخول بكلمة مرور ثم رمز من تطبيق المصادقة. خروج تلقائي بعد 30 دقيقة دون نشاط. المفتاح السري للخادم غير موجود في هذه الصفحة، والإجراءات الحساسة تتم على الخادم فقط.', 'כניסה בסיסמה ואז קוד מאפליקציית אימות. יציאה אוטומטית אחרי 30 דקות ללא פעילות. המפתח הסודי של השרת לא נמצא בדף הזה, ופעולות רגישות נעשות בשרת בלבד.', 'Sign-in with a password, then an authenticator code. Automatic sign-out after 30 minutes idle. The server\'s secret key is not in this page; sensitive actions run on the server only.'], lookT: ['المظهر واللغة', 'מראה ושפה', 'Look and language'],
+  user: ['الزبون', 'לקוח', 'Customer'], cAmount: ['المبلغ', 'סכום', 'Amount'], cMethod: ['الطريقة', 'אמצעי', 'Method'],
 };
+const CFGK = { price_basic: ['سعر الباقة الأساسية (₪)', 'מחיר בסיסית (₪)', 'Basic price (₪)'], price_plus: ['سعر باقة بلس (₪)', 'מחיר פלוס (₪)', 'Plus price (₪)'], price_premium: ['سعر باقة بريميوم (₪)', 'מחיר פרימיום (₪)', 'Premium price (₪)'], pay_url_basic: ['رابط دفع الأساسية', 'קישור תשלום בסיסית', 'Basic payment link'], pay_url_plus: ['رابط دفع بلس', 'קישור תשלום פלוס', 'Plus payment link'], pay_url_premium: ['رابط دفع بريميوم', 'קישור תשלום פרימיום', 'Premium payment link'], contact_phone: ['رقم الهاتف للتواصل', 'טלפון ליצירת קשר', 'Contact phone'], contact_whatsapp: ['رقم الواتساب', 'מספר וואטסאפ', 'WhatsApp number'] };
+const BIZ = { garage: ['كراج ميكانيك', 'מוסך מכונאות', 'Mechanic garage'], electric: ['كهرباء سيارات', 'חשמלאי רכב', 'Auto electrician'], diag: ['فحص وتشخيص', 'אבחון ובדיקות', 'Diagnostics'], dealer: ['تجارة سيارات', 'סחר רכב', 'Car dealer'], private: ['صاحب سيارة', 'בעל רכב', 'Car owner'], other: ['غير ذلك', 'אחר', 'Other'] };
+const STEPS = { 'create test account': ['إنشاء حساب تجريبي', 'יצירת חשבון ניסיון'], 'sign in with email + password': ['الدخول بالبريد وكلمة المرور', 'כניסה באימייל וסיסמה'], 'profile made at sign-up': ['إنشاء الملف عند التسجيل', 'יצירת פרופיל בהרשמה'], 'access level (my_access)': ['مستوى الصلاحية (التجربة = بلس)', 'רמת גישה (ניסיון = פלוס)'], 'save a scan': ['حفظ فحص', 'שמירת בדיקה'], 'read scan history': ['قراءة سجل الفحوصات', 'קריאת היסטוריה'], 'car history by VIN': ['سجل السيارة برقم الشاصي', 'היסטוריית רכב לפי שלדה'], 'save + read my cars': ['حفظ وقراءة «سياراتي»', 'שמירה וקריאה של «הרכבים שלי»'], 'send feedback (thumbs up)': ['إرسال رأي', 'שליחת משוב'], 'user cannot change own package': ['المستخدم لا يستطيع ترقية نفسه', 'משתמש לא יכול לשדרג את עצמו'], 'user cannot read admin data': ['المستخدم لا يرى بيانات المدير', 'משתמש לא רואה נתוני מנהל'], 'app settings + brand logos readable': ['قراءة الإعدادات والشعارات', 'קריאת הגדרות ולוגואים'], 'AI chat answers': ['المساعد الذكي يجيب', 'העוזר החכם עונה'], 'sign out': ['تسجيل الخروج', 'יציאה'], 'delete test account + its data': ['حذف الحساب التجريبي وبياناته', 'מחיקת חשבון הניסיון והנתונים'] };
+const LI = { ar: 0, he: 1, en: 2 };
 
 // ---------- state ----------
-const S = { lang: 'ar', tab: 'users', q: '', cq: '', filter: 'all', fbFilter: 'open', sel: null, selCar: null, data: null, yesh: '' };
-try { S.lang = localStorage.getItem('haskia.admin.lang') || 'ar'; } catch {}
-const t = () => T[S.lang];
-const now = Date.now();
-const D = 86400000;
+const S = { lang: 'ar', theme: 'auto', view: 'home', q: '', filter: 'all', pkgF: '', cq: '', fbFilter: 'open', sel: null, ctab: 'ov', selCar: null, data: null, yesh: '', me: '' };
+try { S.lang = localStorage.getItem('haskia.admin.lang') || 'ar'; S.theme = localStorage.getItem('haskia.admin.theme') || 'auto'; } catch {}
+const w = (k) => { const v = L[k]; if (!v) return k; return v[LI[S.lang]] ?? v[0]; };
+const pick = (arr) => (arr ? arr[LI[S.lang]] ?? arr[0] : '');
+const ago = (iso) => { if (!iso) return w('never'); const m = Math.max(1, Math.round((now - Date.parse(iso)) / 60000)); const l = S.lang;
+  if (m < 60) return l === 'ar' ? `قبل ${m} د` : l === 'he' ? `לפני ${m} ד׳` : `${m} min ago`;
+  if (m < 1440) { const h = Math.round(m / 60); return l === 'ar' ? `قبل ${h} س` : l === 'he' ? `לפני ${h} ש׳` : `${h} h ago`; }
+  const d = Math.round(m / 1440); return l === 'ar' ? `قبل ${d} يوم` : l === 'he' ? `לפני ${d} ימים` : `${d} days ago`; };
+const day = (iso) => (iso ? new Date(iso).toLocaleDateString(S.lang === 'en' ? 'en-GB' : S.lang === 'he' ? 'he-IL' : 'ar-EG-u-nu-latn', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+const dIn = (iso) => { const d = iso ? new Date(iso) : new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const thisMonth = (iso) => { const d = new Date(iso), n = new Date(); return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(); };
+const daysTxt = (n, late) => { const l = S.lang; if (late) return l === 'ar' ? `متأخر منذ ${n} يوم` : l === 'he' ? `באיחור של ${n} ימים` : `${n} days overdue`; return l === 'ar' ? `باقٍ ${n} يوم` : l === 'he' ? `נותרו ${n} ימים` : `${n} days left`; };
+const money = (n) => '₪' + Number(n || 0).toLocaleString('en');
 
-// ---------- sample data (marked as sample in the header) ----------
-function sample() {
-  const iso = (msAgo) => new Date(now - msAgo).toISOString();
-  const P = [
-    ['كراج عبد الله', 'عبد الله خطيب', 'abed.garage@example.com', '050-1234567', 'الناصرة', 'active', 40, 2 * 60e3, 'android', 'ar'],
-    ['מוסך מוטי', 'מוטי לוי', 'moti.cars@example.com', '052-7654321', 'חיפה', 'active', 22, 38 * 60e3, 'ios', 'he'],
-    ['سامي موتورز', 'سامي حداد', 'sami.motors@example.com', '054-1112233', 'أم الفحم', 'unpaid', 18, 3 * 3600e3, 'android', 'ar'],
-    ['כהן חשמל רכב', 'דני כהן', 'dan.k@example.com', '053-4445566', 'נתניה', 'trial', 5, 26 * 3600e3, 'ios', 'he'],
-    ['كراج النور', 'يوسف طه', 'yousef.t@example.com', '058-9998877', 'الطيبة', 'trial', 2, 2 * D, 'android', 'ar'],
-    ['Fast Fix Garage', 'Ali Masri', 'ali.fastfix@example.com', '050-3332211', 'Jaffa', 'active', 31, 5 * 3600e3, 'android', 'en'],
-    ['مركز حسن للسيارات', 'حسن عودة', 'hasan.center@example.com', '052-2223344', 'سخنين', 'unpaid', 9, 6 * D, 'android', 'ar'],
-    ['מוסך הצפון', 'אבי פרץ', 'avi.north@example.com', '054-6667788', 'כרמיאל', 'cancelled', 3, 20 * D, 'ios', 'he'],
-    ['كراج الأمل', 'محمد زعبي', 'm.zoabi@example.com', '050-7778899', 'الناصرة', 'active', 27, 50 * 60e3, 'android', 'ar'],
-    ['Auto Star', 'Rami Saleh', 'rami.autostar@example.com', '053-1231234', 'Haifa', 'trial', 1, 4 * 3600e3, 'ios', 'en'],
-  ];
-  const codes = ['P0302', 'P0171', 'P0420', 'P0442', 'P0455', 'U0100', 'P0128', 'P0300', 'P0101', 'C0035', 'B1000', 'P0500'];
-  const makes = ['BMW', 'Toyota', 'Hyundai', 'Kia', 'Volkswagen', 'Skoda', 'Mazda', 'Mercedes-Benz'];
-  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-  const users = P.map((p, i) => {
-    const joined = (10 + i * 9) * D;
-    const types = ['garage', 'garage', 'electric', 'electric', 'garage', 'diag', 'diag', 'garage', 'garage', 'dealer'];
-    return { id: 'u' + i, business_type: types[i], business_id: i % 3 === 2 ? '' : String(514000000 + i * 1234567).slice(0, 9), address: '', business_name: p[0], full_name: p[1], email: p[2], phone: p[3], city: p[4], sub_status: p[5], role: i === 0 ? 'user' : 'user', blocked: i === 7, email_confirmed: i !== 4,
-      created_at: iso(joined), last_seen: iso(p[7]), platform: p[8], lang: p[9], plan: 'monthly', trial_until: iso(joined - 14 * D),
-      paid_until: p[5] === 'active' ? new Date(now + (8 + i * 2) * D).toISOString() : p[5] === 'unpaid' ? iso(3 * D) : null, admin_note: '' };
-  });
-  users[3].trial_until = new Date(now + 9 * D).toISOString(); users[4].trial_until = new Date(now + 12 * D).toISOString(); users[9].trial_until = new Date(now + 13 * D).toISOString();
-  const scans = []; let id = 1;
-  const pool = [['WBA3A5C51CF256985', 'BMW'], ['JTDKB20U793512345', 'Toyota'], ['KMHDH41EX8U123456', 'Hyundai'], ['KNAFX411BA5123456', 'Kia'], ['WVWZZZ1KZ8W123456', 'Volkswagen'], ['TMBJJ7NE6J0123456', 'Skoda'], ['JM1BL1SF9A1123456', 'Mazda'], ['WDD2040011A123456', 'Mercedes-Benz'], ['1FTFW1ET5DFC10312', 'Ford'], ['VF1RFB00X51234567', 'Renault'], ['ZFA31200000123456', 'Fiat'], ['KND5N3AE0D7123456', 'Kia'], ['JN1TBNT30Z0123456', 'Nissan'], ['W0L0AHL4865123456', 'Opel']];
-  users.forEach((u, i) => { for (let k = 0; k < P[i][6]; k++) { const n = Math.floor(rnd() * 3); const c = []; for (let j = 0; j < n; j++) c.push(codes[Math.floor(rnd() * codes.length)]);
-    const car = pool[Math.floor(rnd() * pool.length)];
-    scans.push({ id: id++, user_id: u.id, codes: [...new Set(c)], car_make: car[1], vin: car[0], km_since_clear: Math.floor(rnd() * 15000), created_at: iso(Math.floor(rnd() * 400 * D)) }); } });
-  scans.sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const feedback = [
-    { id: 1, user_id: 'u2', kind: 'down', code: 'P0420', answer: 'العطل P0420 معناه كفاءة الكتلايزر أقل من المطلوب...', message: 'قال لازم أغيّر الكتلايزر بس المشكلة كانت حسّاس الأكسجين', screen: 'chat', status: 'open', created_at: iso(3 * 3600e3) },
-    { id: 2, user_id: 'u1', kind: 'report', code: null, answer: null, message: 'האפליקציה לא מצאה את המתאם בפעם הראשונה, רק אחרי שכיביתי והדלקתי', screen: 'home', status: 'open', created_at: iso(9 * 3600e3) },
-    { id: 3, user_id: 'u5', kind: 'up', code: 'P0302', answer: 'P0302 يعني احتراق ناقص بالسلندر 2...', message: null, screen: 'chat', status: 'done', created_at: iso(30 * 3600e3) },
-    { id: 4, user_id: 'u3', kind: 'down', code: 'U0100', answer: 'U0100 فقدان الاتصال مع كمبيوتر المحرك...', message: null, screen: 'chat', status: 'open', created_at: iso(2 * D) },
-    { id: 5, user_id: 'u8', kind: 'report', code: null, answer: null, message: 'التقرير ما بيّن صور للقطعة', screen: 'report', status: 'open', created_at: iso(3 * D) },
-    { id: 6, user_id: 'u0', kind: 'up', code: 'P0171', answer: 'P0171 خليط فقير...', message: null, screen: 'chat', status: 'done', created_at: iso(4 * D) },
-  ];
-  const payments = [
-    { id: 7, user_id: 'u0', amount: 99, currency: 'ILS', method: 'yesh', doc_number: '40213', months: 1, created_at: iso(1 * D) },
-    { id: 6, user_id: 'u5', amount: 99, currency: 'ILS', method: 'yesh', doc_number: '40198', months: 1, created_at: iso(3 * D) },
-    { id: 1, user_id: 'u0', amount: 99, currency: 'ILS', method: 'transfer', months: 1, created_at: iso(5 * D) },
-    { id: 2, user_id: 'u1', amount: 99, currency: 'ILS', method: 'bit', months: 1, created_at: iso(8 * D) },
-    { id: 3, user_id: 'u5', amount: 270, currency: 'ILS', method: 'transfer', months: 3, created_at: iso(12 * D) },
-    { id: 4, user_id: 'u8', amount: 99, currency: 'ILS', method: 'cash', months: 1, created_at: iso(2 * D) },
-    { id: 5, user_id: 'u2', amount: 99, currency: 'ILS', method: 'bit', months: 1, created_at: iso(34 * D) },
-  ];
-  const logins = []; users.forEach((u, i) => { for (let k = 0; k < 4; k++) logins.push({ user_id: u.id, platform: u.platform, created_at: iso(P[i][7] + k * (0.7 + rnd()) * D) }); });
-  const links = [
-    { id: 'l3', user_id: 'u3', months: 1, amount: 99, status: 'open', url: 'https://user.yeshinvoice.co.il/paymentPage/sample-3', created_at: iso(5 * 3600000) },
-    { id: 'l2', user_id: 'u0', months: 1, amount: 99, status: 'paid', url: 'https://user.yeshinvoice.co.il/paymentPage/sample-2', created_at: iso(1 * D + 3600000), paid_at: iso(1 * D) },
-    { id: 'l1', user_id: 'u5', months: 1, amount: 99, status: 'paid', url: 'https://user.yeshinvoice.co.il/paymentPage/sample-1', created_at: iso(3 * D + 7200000), paid_at: iso(3 * D) },
-  ];
-  return { users, scans, feedback, payments, logins, links };
+// ---------- icons ----------
+const P = { home: 'M3 11l9-8 9 8M5 10v10h14V10', users: 'M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-2a4 4 0 0 0-3-3.9M16 2.1a4 4 0 0 1 0 7.8', car: 'M5 17h14M3 13l2-6h14l2 6v4h-2M3 13v4h2M3 13h18M7 17a2 2 0 1 0 0 .1M17 17a2 2 0 1 0 0 .1', chat: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', wallet: 'M3 7h18v12H3zM3 7l3-4h12l3 4M16 13h2', pulse: 'M3 12h4l3-8 4 16 3-8h4', tag: 'M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01', gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1', sun: 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4', moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', auto: 'M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18', out: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9', back: 'M9 18l6-6-6-6', phone: 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z', mail: 'M4 4h16v16H4zM4 6l8 7 8-7', dl: 'M12 3v12M7 10l5 5 5-5M5 21h14', refresh: 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5' };
+const ic = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+const WA = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3L3 21z"/></svg>';
+
+// ---------- status ----------
+const grantOn = (u) => !!(u.grant_package && Date.parse(u.grant_from) <= now && now < Date.parse(u.grant_until));
+function status(u) {
+  if (u.blocked) return 'blocked';
+  if (grantOn(u)) return 'free';
+  if (u.sub_status === 'cancelled') return 'cancelled';
+  const pu = Date.parse(u.paid_until || 0) || 0;
+  if (pu > now) return pu - now < 5 * D ? 'due' : 'active';
+  if (u.sub_status === 'trial' && Date.parse(u.trial_until || 0) > now) return 'trial';
+  if (u.sub_status === 'active' && !u.paid_until) return 'active';
+  return 'unpaid';
 }
+const CHIP = { active: 'c-ok', due: 'c-warn', trial: 'c-info', unpaid: 'c-bad', cancelled: 'c-mut', blocked: 'c-warn', free: 'c-ok' };
+const chip = (s) => `<span class="chip ${CHIP[s]}">${esc(w('st_' + s))}</span>`;
+const pkgOf = (u) => (grantOn(u) ? u.grant_package : (u.sub_status === 'trial' && Date.parse(u.trial_until || 0) > now && !(Date.parse(u.paid_until || 0) > now) ? 'plus' : u.package)) || 'basic';
+const pkgChip = (u) => { const k = pkgOf(u); return `<span class="chip ${k === 'basic' ? 'c-mut' : k === 'premium' ? 'c-info' : 'c-ok'}">${esc(w(k))}</span>`; };
+const untilOf = (u) => (grantOn(u) ? u.grant_until : u.paid_until || (u.sub_status === 'trial' ? u.trial_until : null));
 
-// ---------- data layer: sample data or Supabase ----------
+// ---------- data ----------
 let sb = null;
 const api = {
   async load() {
-    if (!LIVE) return sample();
-    const [u, s, f, p, l, k] = await Promise.all([
-      sb.from('profiles').select('*').order('last_seen', { ascending: false }).limit(1000),
-      sb.from('scans').select('*').order('created_at', { ascending: false }).limit(3000),
-      sb.from('feedback').select('*').order('created_at', { ascending: false }).limit(500),
-      sb.from('payments').select('*').order('created_at', { ascending: false }).limit(1000),
-      sb.from('logins').select('*').order('created_at', { ascending: false }).limit(2000),
-      sb.from('pay_links').select('*').order('created_at', { ascending: false }).limit(200),
+    const since = new Date(Date.now() - 30 * D);
+    const q = (t, o) => { let r = sb.from(t).select('*'); if (o) r = r.order(o, { ascending: false }); return r; };
+    const [u, s, f, p, l, k, n, gc, ai, st] = await Promise.all([
+      q('profiles', 'last_seen').limit(2000), q('scans', 'created_at').limit(5000), q('feedback', 'created_at').limit(800),
+      q('payments', 'created_at').limit(3000), q('logins', 'created_at').limit(3000), q('pay_links', 'created_at').limit(300),
+      q('admin_notes', 'created_at').limit(3000), q('garage_cars', 'updated_at').limit(5000), sb.from('ai_usage').select('*').gte('day', dIn(since.toISOString())),
+      q('selftest_runs', 'started_at').limit(14),
     ]);
-    for (const r of [u, s, f, p, l]) if (r.error) throw r.error;
+    for (const r of [u, s, f, p]) if (r.error) throw r.error;
     const bl = await sb.from('brand_logos').select('make, url, updated_at').then((r) => r.data || []).catch(() => []);
     const cf = await sb.from('app_config').select('key, value').then((r) => r.data || []).catch(() => []);
     const au = await sb.functions.invoke('admin-api', { body: { action: 'auth_list' } }).then((r) => r.data?.users || {}).catch(() => ({}));
-    return { brands: bl, config: Object.fromEntries(cf.map((r) => [r.key, r.value ?? ''])), users: u.data.map((x) => ({ ...x, email_confirmed: au[x.id] ? au[x.id].confirmed : true })), scans: s.data, feedback: f.data, payments: p.data, logins: l.data, links: k.error ? [] : k.data };
+    return {
+      users: u.data.map((x) => ({ ...x, email_confirmed: au[x.id] ? au[x.id].confirmed : true })),
+      scans: s.data, feedback: f.data, payments: p.data, logins: l.data || [], links: k.error ? [] : k.data || [], notes: n.data || [], cars: gc.data || [], ai: ai.data || [], selftest: st.data || [],
+      brands: bl, config: Object.fromEntries(cf.map((r) => [r.key, r.value ?? ''])),
+    };
   },
-  async updateUser(id, patch) { if (LIVE) { const { error } = await sb.from('profiles').update(patch).eq('id', id); if (error) throw error; } Object.assign(S.data.users.find((u) => u.id === id), patch); },
-  async addPayment(row) { let r = { ...row, id: Date.now(), created_at: new Date().toISOString() }; if (LIVE) { const { data, error } = await sb.from('payments').insert(row).select().single(); if (error) throw error; r = data; } S.data.payments.unshift(r); },
-  async setFeedback(id, status) { if (LIVE) { const { error } = await sb.from('feedback').update({ status }).eq('id', id); if (error) throw error; } S.data.feedback.find((f) => f.id === id).status = status; },
-  async makeLink(userId, months) {
-    let r;
-    if (LIVE) {
-      const { data, error } = await sb.functions.invoke('yesh-pay', { body: { userId, months } });
-      if (error || !data?.url) throw error || new Error('no link');
-      r = { id: data.id, user_id: userId, months, amount: data.amount, status: 'open', url: data.url, created_at: new Date().toISOString() };
-    } else {
-      const id = 'l' + Date.now();
-      r = { id, user_id: userId, months, amount: 99 * months, status: 'open', url: 'https://user.yeshinvoice.co.il/paymentPage/sample-' + id.slice(-5), created_at: new Date().toISOString() };
-    }
-    S.data.links.unshift(r);
-    return r;
+  async updateUser(id, patch) { const { error } = await sb.from('profiles').update(patch).eq('id', id); if (error) throw error; Object.assign(S.data.users.find((u) => u.id === id), patch); },
+  async admin(body) { const { data, error } = await sb.functions.invoke('admin-api', { body }); if (error || !data?.ok) throw new Error(data?.error || 'failed'); },
+  async addPayment(row) { const { data, error } = await sb.from('payments').insert(row).select().single(); if (error) throw error; S.data.payments.unshift(data); },
+  async delPayment(id) { const { error } = await sb.from('payments').delete().eq('id', id); if (error) throw error; S.data.payments = S.data.payments.filter((p) => String(p.id) !== String(id)); },
+  async addNote(user_id, body) { const { data, error } = await sb.from('admin_notes').insert({ user_id, body }).select().single(); if (error) throw error; S.data.notes.unshift(data); },
+  async delNote(id) { const { error } = await sb.from('admin_notes').delete().eq('id', id); if (error) throw error; S.data.notes = S.data.notes.filter((n) => String(n.id) !== String(id)); },
+  async setFeedback(id, status) { const { error } = await sb.from('feedback').update({ status }).eq('id', id); if (error) throw error; S.data.feedback.find((f) => String(f.id) === String(id)).status = status; },
+  async resetAi(uid) { const { error } = await sb.from('ai_usage').delete().eq('user_id', uid).eq('day', dIn()); if (error) throw error; S.data.ai = S.data.ai.filter((a) => !(a.user_id === uid && a.day === dIn())); },
+  async signout(uid) { const { error } = await sb.rpc('admin_signout', { p_user: uid }); if (error) throw error; },
+  async makeLink(userId, months) { const { data, error } = await sb.functions.invoke('yesh-pay', { body: { userId, months } }); if (error || !data?.url) throw error || new Error('no link'); const r = { id: data.id, user_id: userId, months, amount: data.amount, status: 'open', url: data.url, created_at: new Date().toISOString() }; S.data.links.unshift(r); return r; },
+  async saveLogo(u, file) {
+    const path = `${u.id}/logo-admin-${Date.now()}.${file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg'}`;
+    const { error } = await sb.storage.from('garage-logos').upload(path, file, { upsert: true, contentType: file.type, cacheControl: '3600' }); if (error) throw error;
+    await api.updateUser(u.id, { logo_url: sb.storage.from('garage-logos').getPublicUrl(path).data.publicUrl });
   },
-  // Sample mode only: what the server does when Yesh Invoice reports the payment.
-  async demoPaid(linkId) {
-    const k = S.data.links.find((v) => v.id === linkId); if (!k || k.status === 'paid') return;
-    const u = S.data.users.find((v) => v.id === k.user_id);
-    k.status = 'paid'; k.paid_at = new Date().toISOString();
-    S.data.payments.unshift({ id: Date.now(), user_id: k.user_id, amount: k.amount, currency: 'ILS', method: 'yesh', months: k.months, doc_number: String(40220 + S.data.payments.length), created_at: k.paid_at });
-    const base = Math.max(now, Date.parse(u.paid_until || 0) || 0);
-    Object.assign(u, { sub_status: 'active', paid_until: new Date(base + k.months * 30 * D).toISOString() });
-    S.yesh = t().ago(1);
-  },
-  async admin(body) { const { data, error } = await sb.functions.invoke('admin-api', { body }); if (error || !data?.ok) throw error || new Error(data?.error || 'failed'); },
+  async delLogo(u) { const op = (u.logo_url || '').split('/garage-logos/')[1]?.split('?')[0]; if (op) await sb.storage.from('garage-logos').remove([decodeURIComponent(op)]).catch(() => {}); await api.updateUser(u.id, { logo_url: null }); },
   async saveBrand(make, file) {
     const path = `${make}.png`; // fixed name the app looks for; the real image type is kept in contentType
-    const { error } = await sb.storage.from('brand-logos').upload(path, file, { upsert: true, contentType: file.type, cacheControl: '3600' });
-    if (error) throw error;
+    const { error } = await sb.storage.from('brand-logos').upload(path, file, { upsert: true, contentType: file.type, cacheControl: '3600' }); if (error) throw error;
     const url = sb.storage.from('brand-logos').getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
     const old = (S.data.brands || []).find((b) => b.make === make);
-    const { error: e2 } = await sb.from('brand_logos').upsert({ make, url, updated_at: new Date().toISOString() });
-    if (e2) throw e2;
+    const { error: e2 } = await sb.from('brand_logos').upsert({ make, url, updated_at: new Date().toISOString() }); if (e2) throw e2;
     if (old) { const op = old.url.split('/brand-logos/')[1]?.split('?')[0]; if (op && op !== path) await sb.storage.from('brand-logos').remove([op]).catch(() => {}); }
     S.data.brands = [...(S.data.brands || []).filter((b) => b.make !== make), { make, url }];
   },
@@ -343,300 +368,377 @@ const api = {
     S.data.brands = S.data.brands.filter((b) => b.make !== make);
   },
   async saveConfig(vals) { const rows = Object.entries(vals).map(([key, v]) => ({ key, value: v.trim() || null, updated_at: new Date().toISOString() })); const { error } = await sb.from('app_config').upsert(rows); if (error) throw error; S.data.config = { ...S.data.config, ...vals }; },
-  async sendReset(email) { if (LIVE) { const { error } = await sb.auth.resetPasswordForEmail(email); if (error) throw error; } },
 };
 
 // ---------- helpers ----------
-const mins = (iso) => Math.max(1, Math.round((now - Date.parse(iso)) / 60000));
-const ago = (iso) => (iso ? t().ago(mins(iso)) : t().never);
-const day = (iso) => (iso ? new Date(iso).toLocaleDateString(S.lang === 'en' ? 'en-GB' : S.lang === 'he' ? 'he-IL' : 'ar-EG-u-nu-latn', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
-const thisMonth = (iso) => { const d = new Date(iso), n = new Date(); return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(); };
-const grantOn = (u) => !!(u.grant_package && Date.parse(u.grant_from) <= now && now < Date.parse(u.grant_until));
-function status(u) {
-  if (u.blocked) return 'blocked';
-  if (grantOn(u)) return 'free';
-  if (u.sub_status === 'active' && u.paid_until && Date.parse(u.paid_until) < now) return 'unpaid';
-  if (u.sub_status === 'trial' && u.trial_until && Date.parse(u.trial_until) < now) return 'unpaid';
-  return u.sub_status;
+const userOf = (id) => S.data.users.find((u) => u.id === id) || { id, full_name: '?', business_name: '' };
+const issues = (id) => { const f = S.data.feedback.filter((x) => x.user_id === id); return { down: f.filter((x) => x.kind === 'down' && x.status === 'open').length, rep: f.filter((x) => x.kind === 'report' && x.status === 'open').length }; };
+const aiToday = (id) => S.data.ai.find((a) => a.user_id === id && a.day === dIn())?.count || 0;
+const codesHtml = (list) => ((list || []).length ? list.map((c) => `<span class="code">${esc(c)}</span>`).join('') : `<span class="chip c-ok">${esc(w('noFaults'))}</span>`);
+const phoneIntl = (p) => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '972' + d.slice(1); return d; };
+function toast(msg) { if (!msg) return; const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2600); }
+async function act(fn, ok) { try { await fn(); toast(ok); render(); } catch (e) { console.error(e); toast(e?.message === 'remove admin first' ? w('delAdminFirst') : w('t_err')); } }
+function ask(msg, { input = false, danger = false } = {}) {
+  return new Promise((res) => {
+    const d = $('#dlg'); $('#dlgMsg').textContent = msg; const inp = $('#dlgInput'); inp.value = ''; inp.classList.toggle('hidden', !input);
+    $('#dlgYes').textContent = w('ok'); $('#dlgNo').textContent = w('cancel'); $('#dlgYes').className = 'btn ' + (danger ? 'r' : 'g');
+    d.onclose = () => res(d.returnValue === 'yes' ? (input ? inp.value : true) : false); d.returnValue = ''; d.showModal(); (input ? inp : $('#dlgNo')).focus();
+  });
 }
-const CHIP = { active: 'c-ok', trial: 'c-info', unpaid: 'c-bad', cancelled: 'c-mut', blocked: 'c-warn', free: 'c-ok' };
-const LBL = (s) => ({ active: t().paid, trial: t().trial, unpaid: t().unpaid, cancelled: t().cancelled, blocked: t().blocked, free: t().free })[s];
-const chip = (s) => `<span class="chip ${CHIP[s]}">${esc(LBL(s))}</span>`;
-const PKG = (k) => ({ basic: t().basic, plus: t().plus, premium: t().premium })[k] || t().basic;
-const pkgChip = (u) => { const k = grantOn(u) ? u.grant_package : u.package; return `<span class="chip ${k === 'basic' ? 'c-mut' : 'c-ok'}">${esc(PKG(k))}</span>`; };
-const dIn = (iso) => { const d = iso ? new Date(iso) : new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const ICON = {
-  down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V3H3v11h4zm2-11h8.3a2 2 0 0 1 2 1.6l1.4 7A2 2 0 0 1 18.7 14H14v4.5a2.5 2.5 0 0 1-2.5 2.5L9 14V3z" fill="currentColor"/></svg>',
-  up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H3V10h4zm2 11h8.3a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 18.7 10H14V5.5A2.5 2.5 0 0 0 11.5 3L9 10v11z" fill="currentColor"/></svg>',
-  flag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-};
-const issues = (id) => {
-  const f = S.data.feedback.filter((x) => x.user_id === id);
-  return { down: f.filter((x) => x.kind === 'down').length, rep: f.filter((x) => x.kind === 'report' && x.status === 'open').length };
-};
-const userOf = (id) => S.data.users.find((u) => u.id === id) || { full_name: '?', business_name: '' };
-function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2400); }
-async function act(fn, ok) { try { await fn(); if (ok) toast(ok); render(); } catch (e) { console.error(e); toast(t().t_err); } }
+function csv(name, rows) {
+  const s = '\ufeff' + rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
 
-// ---------- render ----------
+// ---------- shell ----------
+const MENU = [['home', 'nHome', 'home'], ['users', 'nUsers', 'users'], ['cars', 'nCars', 'car'], ['feedback', 'nFb', 'chat'], ['pay', 'nPay', 'wallet'], ['system', 'nSys', 'pulse'], ['brands', 'nBrands', 'tag'], ['settings', 'nSet', 'gear']];
+function applyTheme() { const r = document.documentElement; if (S.theme === 'auto') delete r.dataset.theme; else r.dataset.theme = S.theme; }
 function renderStatic() {
-  document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === 'en' ? 'ltr' : 'rtl';
-  document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === S.lang));
-  const x = t();
-  $('#t-title').textContent = x.title; $('#demoChip').textContent = x.demo; $('#logout').textContent = x.logout;
-  $('#l-title').textContent = x.lTitle; $('#l-email').textContent = x.email; $('#l-pass').textContent = x.pass; $('#l-btn').textContent = x.enter;
+  document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === 'en' ? 'ltr' : 'rtl'; applyTheme();
+  document.title = 'Haskia Car AI – ' + w('app');
+  $('#l-title').textContent = w('lTitle'); $('#l-email').textContent = w('email'); $('#l-pass').textContent = w('pass'); $('#l-btn').textContent = w('enter');
+  $('#sideTitle').textContent = w('app');
+  $('#themeSeg').innerHTML = [['light', 'sun'], ['dark', 'moon'], ['auto', 'auto']].map(([k, i]) => `<button data-theme="${k}" aria-pressed="${S.theme === k}" title="${esc(w(k))}">${ic(i)}<span>${esc(w(k))}</span></button>`).join('');
+  $('#langSeg').innerHTML = [['ar', 'عربي'], ['he', 'עברית'], ['en', 'EN']].map(([k, l]) => `<button data-lang="${k}" aria-pressed="${S.lang === k}">${l}</button>`).join('');
+  $('#logout').innerHTML = `${ic('out')}<span>${esc(w('logout'))}</span>`; $('#reload').innerHTML = `${ic('refresh')} ${esc(w('refresh'))}`; $('#meLine').textContent = S.me;
 }
-function renderTop() {
-  const x = t(), d = S.data, st = d.users.map(status);
-  const count = (k) => st.filter((s) => s === k).length;
+function renderMenu() {
+  const d = S.data, open = d.feedback.filter((f) => f.kind !== 'up' && f.status === 'open').length, owe = d.users.filter((u) => status(u) === 'unpaid').length;
+  const last = d.selftest[0], badge = { feedback: open, pay: owe, system: last && last.finished_at && !last.ok ? 1 : 0 };
+  const cur = S.view === 'customer' ? 'users' : S.view;
+  $('#menu').innerHTML = MENU.map(([id, k, i]) => `<button data-view="${id}" ${cur === id ? 'aria-current="page"' : ''}>${ic(i)}<span>${esc(w(k))}</span>${badge[id] ? `<span class="n">${badge[id]}</span>` : ''}</button>`).join('');
+}
+
+// ---------- views ----------
+function vHome() {
+  const d = S.data, st = d.users.map(status), cnt = (k) => st.filter((s) => s === k).length;
   const income = d.payments.filter((p) => thisMonth(p.created_at)).reduce((a, p) => a + Number(p.amount), 0);
   const fresh = d.users.filter((u) => now - Date.parse(u.created_at) < 7 * D).length;
-  const down = d.feedback.filter((f) => f.kind === 'down' && f.status === 'open').length;
-  const rep = d.feedback.filter((f) => f.kind === 'report' && f.status === 'open').length;
-  $('#headline').innerHTML = x.headline(d.users.length, count('unpaid'));
-  const k = [[x.users, d.users.length, fresh ? `+${fresh} ${x.newWeek}` : ''], [x.paid, count('active'), ''], [x.unpaid, count('unpaid'), '', 'red'], [x.trial, count('trial'), ''], [x.income, '₪' + income.toLocaleString('en'), ''], [x.down, down, '', 'red'], [x.reports, rep, '', 'red']];
-  $('#kpis').innerHTML = k.map(([l, v, sub, cls]) => `<div class="kpi ${cls || ''}"><span>${esc(l)}</span><b>${esc(v)}</b>${sub ? `<i>${esc(sub)}</i>` : ''}</div>`).join('');
-  $('#chartTitle').textContent = x.scans14;
+  const rep = d.feedback.filter((f) => f.kind !== 'up' && f.status === 'open');
+  const k = [['all', w('kUsers'), d.users.length, fresh ? `+${fresh} ${w('kNew')}` : '', ''], ['active', w('st_active'), cnt('active'), '', 'grn'], ['due', w('st_due'), cnt('due'), '', 'amb'], ['unpaid', w('st_unpaid'), cnt('unpaid'), '', 'red'], ['trial', w('st_trial'), cnt('trial'), '', ''], ['free', w('st_free'), cnt('free'), '', ''], ['pay', w('kIncome'), money(income), '', ''], ['feedback', w('kReports'), rep.length, '', rep.length ? 'red' : '']];
   const days = [...Array(14)].map((_, i) => { const s = new Date(now - (13 - i) * D); s.setHours(0, 0, 0, 0); return s; });
-  const per = days.map((s) => d.scans.filter((c) => { const t0 = Date.parse(c.created_at); return t0 >= +s && t0 < +s + D; }).length);
-  const mx = Math.max(1, ...per);
-  $('#bars').innerHTML = per.map((n) => `<div style="height:${Math.max(3, (n / mx) * 100)}%"><span>${n || ''}</span></div>`).join('');
-  $('#days').innerHTML = days.map((s) => `<span>${s.getDate()}/${s.getMonth() + 1}</span>`).join('');
-  const open = down + rep;
-  $('#tabs').innerHTML = [['users', x.tUsers], ['cars', x.tCars], ['feedback', x.tFb, open], ['pay', x.tPay, count('unpaid')], ['brands', x.tBrands]].map(([id, l, n]) => `<button role="tab" data-tab="${id}" aria-selected="${S.tab === id}">${esc(l)}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('');
-  ['users', 'cars', 'feedback', 'pay', 'brands'].forEach((id) => $('#tab-' + id).classList.toggle('hidden', S.tab !== id));
+  const per = days.map((s) => d.scans.filter((c) => { const t0 = Date.parse(c.created_at); return t0 >= +s && t0 < +s + D; }).length), mx = Math.max(1, ...per);
+  const pk = { basic: 0, plus: 0, premium: 0 }; d.users.forEach((u) => { pk[pkgOf(u)] = (pk[pkgOf(u)] || 0) + 1; }); const tot = Math.max(1, d.users.length);
+  const PC = { basic: '#9aa29e', plus: '#16B05A', premium: '#3b6cf0' };
+  const att = [
+    ...d.users.filter((u) => status(u) === 'unpaid').slice(0, 6).map((u) => ({ u, html: chip('unpaid'), when: untilOf(u) })),
+    ...d.users.filter((u) => status(u) === 'due').slice(0, 6).map((u) => ({ u, html: chip('due'), when: u.paid_until })),
+    ...rep.slice(0, 6).map((f) => ({ u: userOf(f.user_id), html: `<span class="chip c-warn">${esc(w('openRep'))}</span> <small class="note">${esc((f.message || f.code || '').slice(0, 60))}</small>`, when: f.created_at })),
+  ];
+  const last = d.selftest[0];
+  return `<div class="kpis">${k.map(([v, l, n, sub, cls]) => `<button class="kpi ${cls}" data-goto="${v}"><span>${esc(l)}</span><b>${esc(n)}</b>${sub ? `<i>${esc(sub)}</i>` : ''}</button>`).join('')}</div>
+  <div class="grid g2">
+    <div class="card pad"><h3>${esc(w('attention'))}</h3>${att.length ? att.map((a) => `<div class="line"><div class="body"><button class="btn o sm" data-user="${esc(a.u.id)}">${esc(a.u.business_name || a.u.full_name)}</button> ${a.html}</div><time>${esc(day(a.when))}</time></div>`).join('') : `<p class="note">${esc(w('allGood'))}</p>`}</div>
+    <div class="grid">
+      <div class="card pad"><h3>${esc(w('sysLast'))}</h3>${last ? `<div class="acts">${last.finished_at ? (last.ok ? `<span class="chip c-ok">${esc(w('sysOk'))}</span>` : `<span class="chip c-bad">${esc(w('sysBad'))}</span>`) : `<span class="chip c-info">${esc(w('sysRun'))}</span>`}<span class="note">${esc(day(last.started_at))} · ${esc(ago(last.started_at))} · <span class="num">${last.passed ?? 0}/${(last.passed ?? 0) + (last.failed ?? 0)}</span></span><span class="sp"></span><button class="btn o sm" data-view="system">${esc(w('viewAll'))}</button></div>` : `<p class="note">${esc(w('sysNone'))}</p>`}</div>
+      <div class="card pad"><h3>${esc(w('pkgMix'))}</h3><div class="mix">${['basic', 'plus', 'premium'].map((p) => `<div style="width:${(pk[p] / tot) * 100}%;background:${PC[p]}"></div>`).join('')}</div><div class="legend">${['basic', 'plus', 'premium'].map((p) => `<span><i style="background:${PC[p]}"></i>${esc(w(p))} <b class="num">${pk[p]}</b></span>`).join('')}</div></div>
+      <div class="card pad"><h3>${esc(w('scans14'))}</h3><div class="bars">${per.map((n) => `<div style="height:${Math.max(3, (n / mx) * 100)}%"><span>${n || ''}</span></div>`).join('')}</div><div class="days">${days.map((s) => `<span>${s.getDate()}/${s.getMonth() + 1}</span>`).join('')}</div></div>
+    </div>
+  </div>`;
 }
-function renderUsers() {
-  const x = t(), q = S.q.trim().toLowerCase();
-  const F = [['all', x.all], ['active', x.paid], ['free', x.free], ['trial', x.trial], ['unpaid', x.unpaid], ['blocked', x.blocked], ['issues', x.withIssues]];
-  const list = S.data.users.filter((u) => {
-    if (q && ![u.full_name, u.business_name, u.email, u.phone, u.city].join(' ').toLowerCase().includes(q)) return false;
+
+function searchIndex() {
+  if (S._idxFor === S.data) return S._idx;
+  const m = {};
+  for (const s of S.data.scans) if (s.vin) m[s.user_id] = (m[s.user_id] || '') + ' ' + s.vin;
+  for (const c of S.data.cars) m[c.user_id] = (m[c.user_id] || '') + ' ' + c.vin + ' ' + (c.plate || '') + ' ' + (c.customer || '');
+  S._idx = m; S._idxFor = S.data; return m;
+}
+function usersList() {
+  const q = S.q.trim().toLowerCase(), idx = searchIndex();
+  return S.data.users.filter((u) => {
+    if (q && ![u.full_name, u.business_name, u.email, u.phone, u.city, idx[u.id]].join(' ').toLowerCase().includes(q)) return false;
+    if (S.pkgF && pkgOf(u) !== S.pkgF) return false;
     if (S.filter === 'issues') { const i = issues(u.id); return i.down + i.rep > 0; }
     return S.filter === 'all' || status(u) === S.filter;
   });
-  const rows = list.map((u) => { const i = issues(u.id), n = S.data.scans.filter((s) => s.user_id === u.id).length;
-    return `<tr data-user="${esc(u.id)}" tabindex="0"><td class="who"><b>${esc(u.full_name)}</b><small>${esc(u.business_name)} · ${esc(x.biz[u.business_type] || '')} · ${esc(u.city)}</small></td><td><span class="num">${esc(u.phone)}</span></td><td>${chip(status(u))} ${pkgChip(u)}${u.role === 'admin' ? ' <span class="chip c-mut">admin</span>' : ''}</td><td><b class="num">${n}</b></td><td>${i.down ? `<span class="cnt" style="color:var(--r)">${ICON.down}${i.down}</span> ` : ''}${i.rep ? `<span class="cnt" style="color:var(--y)">${ICON.flag}${i.rep}</span>` : ''}</td><td>${esc(ago(u.last_seen))}</td></tr>`; }).join('');
-  $('#tab-users').innerHTML = `<div class="tools"><input id="q" class="search" type="search" placeholder="${esc(x.search)}" aria-label="${esc(x.search)}" value="${esc(S.q)}"><div class="filters" role="group">${F.map(([id, l]) => `<button data-filter="${id}" aria-pressed="${S.filter === id}">${esc(l)}</button>`).join('')}</div></div>
-  ${list.length ? `<table class="stack"><thead><tr><th>${esc(x.cName)}</th><th>${esc(x.cPhone)}</th><th>${esc(x.cSub)}</th><th>${esc(x.cScans)}</th><th>${esc(x.cIssues)}</th><th>${esc(x.cSeen)}</th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="empty">${esc(x.none)}</p>`}`;
 }
-function cars() {
+function vUsers() {
+  const all = S.data.users.map(status), c = (k) => all.filter((s) => s === k).length;
+  const F = [['all', w('fAll'), S.data.users.length], ['active', w('st_active'), c('active')], ['due', w('st_due'), c('due')], ['unpaid', w('st_unpaid'), c('unpaid')], ['trial', w('st_trial'), c('trial')], ['free', w('st_free'), c('free')], ['blocked', w('st_blocked'), c('blocked')], ['issues', w('fIssues'), '']];
+  const list = usersList();
+  const rows = list.map((u) => { const i = issues(u.id), n = S.data.scans.filter((s) => s.user_id === u.id).length, un = untilOf(u);
+    return `<tr class="click" data-user="${esc(u.id)}" tabindex="0"><td class="who"><b>${esc(u.business_name || u.full_name)}</b><small>${esc(u.full_name)}${u.city ? ' · ' + esc(u.city) : ''}${u.role === 'admin' ? ' · ' + esc(w('admin')) : ''}</small></td><td><span class="num">${esc(u.phone || '')}</span></td><td>${chip(status(u))}${i.rep + i.down ? ` <span class="chip c-warn">${i.rep + i.down}</span>` : ''}</td><td>${pkgChip(u)}</td><td>${un ? esc(day(un)) : '—'}</td><td class="num"><b>${n}</b></td><td>${esc(ago(u.last_seen))}</td></tr>`; }).join('');
+  return `<div class="tools"><input id="q" class="search" type="search" placeholder="${esc(w('search'))}" aria-label="${esc(w('search'))}" value="${esc(S.q)}"><select class="sel" id="pkgF" aria-label="${esc(w('cPkg'))}"><option value="">${esc(w('allPkgs'))}</option>${['basic', 'plus', 'premium'].map((p) => `<option value="${p}" ${S.pkgF === p ? 'selected' : ''}>${esc(w(p))}</option>`).join('')}</select><button class="btn o sm" data-export="users">${ic('dl')} ${esc(w('export'))}</button></div>
+  <div class="pills" role="group" style="margin-bottom:12px">${F.map(([id, l, n]) => `<button data-filter="${id}" aria-pressed="${S.filter === id}">${esc(l)}${n !== '' ? `<span class="c num">${n}</span>` : ''}</button>`).join('')}</div>
+  <div class="card tbl">${list.length ? `<table class="stack"><thead><tr><th>${esc(w('cCust'))}</th><th>${esc(w('cPhone'))}</th><th>${esc(w('cStatus'))}</th><th>${esc(w('cPkg'))}</th><th>${esc(w('cUntil'))}</th><th>${esc(w('cScans'))}</th><th>${esc(w('cSeen'))}</th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="empty">${esc(w('none'))}</p>`}</div>`;
+}
+
+const METHODS = ['cash', 'transfer', 'bit', 'card', 'check', 'manual'];
+const meth = (k) => (L['m_' + k] ? w('m_' + k) : k);
+function vCustomer() {
+  const u = S.data.users.find((v) => v.id === S.sel); if (!u) { S.view = 'users'; return vUsers(); }
+  const st = status(u), scans = S.data.scans.filter((s) => s.user_id === u.id), pays = S.data.payments.filter((p) => p.user_id === u.id), notes = S.data.notes.filter((n) => n.user_id === u.id), cars = S.data.cars.filter((c) => c.user_id === u.id);
+  const total = pays.reduce((a, p) => a + Number(p.amount), 0), un = untilOf(u), left = un ? Math.ceil((Date.parse(un) - now) / D) : null;
+  const ini = (u.business_name || u.full_name || '?').trim().slice(0, 1).toUpperCase();
+  const tabs = [['ov', 'tOv'], ['sub', 'tSub'], ['notes', 'tNotes'], ['cars', 'tCars'], ['fb', 'tFb'], ['info', 'tInfo'], ['ctl', 'tCtl']];
+  const head = `<div class="acts" style="margin-bottom:12px"><button class="btn o sm" data-view="users">${ic('back')} ${esc(w('back'))}</button></div>
+  <div class="card pad"><div class="cust"><div class="avatar">${u.logo_url ? `<img src="${esc(u.logo_url)}" alt="">` : esc(ini)}</div>
+  <div style="flex:1"><h2>${esc(u.business_name || u.full_name)}</h2><div class="meta">${esc(u.full_name)}${u.business_type ? ' · ' + esc(pick(BIZ[u.business_type]) || u.business_type) : ''}${u.city ? ' · ' + esc(u.city) : ''}</div><div class="acts">${chip(st)} ${pkgChip(u)}${u.role === 'admin' ? ` <span class="chip c-mut">${esc(w('admin'))}</span>` : ''}${u.email_confirmed ? '' : ` <span class="chip c-warn">${esc(w('notVerified'))}</span>`}</div></div>
+  <div class="acts">${u.phone ? `<a class="btn o sm" href="tel:${esc(String(u.phone).replace(/[^\d+]/g, ''))}">${ic('phone')} ${esc(w('call'))}</a><a class="btn o sm" target="_blank" rel="noopener" href="https://wa.me/${esc(phoneIntl(u.phone))}">${WA} ${esc(w('wa'))}</a>` : ''}${u.email ? `<a class="btn o sm" href="mailto:${esc(u.email)}">${ic('mail')} ${esc(w('mail'))}</a>` : ''}</div></div>
+  ${u.admin_note ? `<div class="pin">📌 ${esc(u.admin_note)}</div>` : ''}</div>
+  <div class="kpis" style="margin-top:14px"><div class="kpi ${st === 'unpaid' ? 'red' : st === 'due' ? 'amb' : 'grn'}"><span>${esc(w('kPaidUntil'))}</span><b style="font-size:20px">${un ? esc(day(un)) : '—'}</b><i style="color:${left != null && left < 0 ? 'var(--r)' : 'var(--gd)'}">${left != null ? esc(daysTxt(Math.abs(left), left < 0)) : ''}</i></div><div class="kpi"><span>${esc(w('kTotalPaid'))}</span><b>${money(total)}</b></div><div class="kpi"><span>${esc(w('cScans'))}</span><b>${scans.length}</b></div><div class="kpi"><span>${esc(w('kCars'))}</span><b>${cars.length}</b></div><div class="kpi"><span>${esc(w('kAiToday'))}</span><b>${aiToday(u.id)}<small style="font-size:14px;color:var(--mut)">/${u.ai_limit ?? 150}</small></b></div><div class="kpi"><span>${esc(w('cSeen'))}</span><b style="font-size:18px">${esc(ago(u.last_seen))}</b></div></div>
+  <div class="ctabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-ctab="${k}" aria-selected="${S.ctab === k}">${esc(w(l))}</button>`).join('')}</div>`;
+  const scanRows = (list) => list.map((s) => `<div class="line"><time>${esc(day(s.created_at))}</time><div class="body"><button class="btn o sm" data-car="${esc(s.vin || '')}">${esc(s.car_make || '—')}</button> <small class="note num">${esc(s.vin || '')}</small><div class="codes" style="margin-top:5px">${codesHtml(s.codes)}</div></div></div>`).join('');
+  let body = '';
+  if (S.ctab === 'ov') body = `<div class="grid g2"><div class="card pad"><h3>${esc(w('details'))}</h3><dl><dt>${esc(w('email'))}</dt><dd><span class="num">${esc(u.email)}</span> ${u.email_confirmed ? `<span class="chip c-ok">${esc(w('verified'))}</span>` : `<span class="chip c-warn">${esc(w('notVerified'))}</span>`}</dd><dt>${esc(w('cPhone'))}</dt><dd class="num">${esc(u.phone || '—')}</dd><dt>${esc(w('bizType'))}</dt><dd>${esc(pick(BIZ[u.business_type]) || u.business_type || '—')}</dd><dt>${esc(w('bizId'))}</dt><dd class="num">${esc(u.business_id || '—')}</dd><dt>${esc(w('address'))}</dt><dd>${esc([u.address, u.city].filter(Boolean).join('، ') || '—')}</dd><dt>${esc(w('joined'))}</dt><dd>${esc(day(u.created_at))}</dd><dt>${esc(w('device'))}</dt><dd>${esc(u.platform || '—')} · ${esc(u.lang || '')}</dd></dl></div>
+    <div class="grid"><div class="card pad"><h3>${esc(w('lastNote'))}<span class="sp"></span><button class="btn o sm" data-ctab="notes">${esc(w('viewAll'))}</button></h3>${notes[0] ? `<p style="margin:0;white-space:pre-wrap">${esc(notes[0].body)}</p><p class="note">${esc(day(notes[0].created_at))}</p>` : `<p class="note">${esc(w('noNotes'))}</p>`}</div>
+    <div class="card pad"><h3>${esc(w('lastPay'))}<span class="sp"></span><button class="btn o sm" data-ctab="sub">${esc(w('viewAll'))}</button></h3>${pays[0] ? `<p style="margin:0"><b class="num">${money(pays[0].amount)}</b> · ${esc(meth(pays[0].method))} · ${esc(day(pays[0].created_at))}</p>` : `<p class="note">${esc(w('noPays'))}</p>`}</div></div>
+    <div class="card pad" style="grid-column:1/-1"><h3>${esc(w('lastScans'))} <small>(${scans.length})</small></h3>${scanRows(scans.slice(0, 5)) || `<p class="note">${esc(w('noScans'))}</p>`}</div></div>`;
+  if (S.ctab === 'sub') {
+    const price = Number(S.data.config?.['price_' + (u.package || 'basic')]) || '';
+    const payRows = pays.map((p) => `<tr><td>${esc(day(p.created_at))}</td><td><b class="num">${money(p.amount)}</b></td><td>${p.method === 'yesh' ? `<span class="chip c-info">${esc(meth(p.method))}</span>` : esc(meth(p.method))}</td><td>${p.period_from ? `${esc(day(p.period_from))} ← ${esc(day(p.period_until))}` : esc(p.months || '')}</td><td class="num">${esc(p.doc_number || '')}</td><td>${esc(p.note || '')}</td><td><button class="btn r sm" data-delpay="${esc(p.id)}">${esc(w('del'))}</button></td></tr>`).join('');
+    body = `<div class="paystate" style="margin-bottom:14px"><span class="note">${esc(w('payState'))}</span>${chip(st)} <b>${un ? esc(day(un)) : '—'}</b>${left != null ? `<span class="note" style="color:${left < 0 ? 'var(--r)' : 'var(--mut)'}">${esc(daysTxt(Math.abs(left), left < 0))}</span>` : ''}</div>
+    <div class="grid g2">
+    <div class="card pad"><h3>${esc(w('recordPay'))}</h3><form class="form" id="payForm"><div class="row"><label>${esc(w('amount'))}<input id="pAmount" type="number" min="0" step="1" value="${esc(price)}" inputmode="numeric" required></label><label>${esc(w('months'))}<input id="pMonths" type="number" min="1" max="24" value="1" inputmode="numeric"></label><label>${esc(w('method'))}<select id="pMethod">${METHODS.map((m) => `<option value="${m}">${esc(meth(m))}</option>`).join('')}</select></label><label>${esc(w('payDate'))}<input id="pDate" type="date" value="${dIn()}"></label><label>${esc(w('receipt'))}<input id="pDoc"></label></div><label>${esc(w('note'))}<input id="pNote"></label><button class="btn g">${esc(w('recordPay'))}</button><p class="note">${esc(w('payNote'))}</p></form></div>
+    <div class="grid"><div class="card pad"><h3>${esc(w('cPkg'))}: ${pkgChip(u)}</h3><p class="note" style="margin-bottom:10px">${esc(w('pkgNote'))}</p><div class="acts" role="group">${['basic', 'plus', 'premium'].map((k) => `<button class="btn ${u.package === k ? 'g' : 'o'}" data-pkg="${k}" aria-pressed="${u.package === k}">${esc(w(k))}</button>`).join('')}</div></div>
+    <div class="card pad"><h3>${esc(w('grantT'))}</h3><p class="note" style="margin-bottom:8px">${u.grant_package ? (grantOn(u) ? `${esc(w('gNow'))} ${esc(day(u.grant_until))} · ${esc(w(u.grant_package))}` : Date.parse(u.grant_from) > now ? `${esc(w('gLater'))} ${esc(day(u.grant_from))} · ${esc(w(u.grant_package))}` : `${esc(w('gEnded'))} ${esc(day(u.grant_until))}`) : esc(w('gNone'))} ${esc(w('gNoPrem'))}</p>
+    <form class="form" id="grantForm"><div class="row"><label>${esc(w('grantPkg'))}<select id="gPkg">${['plus', 'basic'].map((k) => `<option value="${k}" ${(u.grant_package || 'plus') === k ? 'selected' : ''}>${esc(w(k))}</option>`).join('')}</select></label><label>${esc(w('gFrom'))}<input id="gFrom" type="date" value="${esc(dIn(u.grant_package ? u.grant_from : null))}"></label><label>${esc(w('gTo'))}<input id="gTo" type="date" value="${esc(u.grant_package ? dIn(u.grant_until) : '')}"></label></div>
+    <div class="acts"><button type="button" class="btn o sm" data-grant="1">${esc(w('g1m'))}</button><button type="button" class="btn o sm" data-grant="2">${esc(w('g2m'))}</button><button class="btn g sm">${esc(w('gSave'))}</button>${u.grant_package ? `<button type="button" class="btn r sm" data-do="ungrant">${esc(w('gRemove'))}</button>` : ''}</div></form></div></div>
+    <div class="card pad"><h3>${esc(w('datesT'))}</h3><form class="form" id="datesForm"><div class="row"><label>${esc(w('subStatus'))}<select id="dSt">${['trial', 'active', 'unpaid', 'cancelled'].map((k) => `<option value="${k}" ${u.sub_status === k ? 'selected' : ''}>${esc(w('ss_' + k))}</option>`).join('')}</select></label><label>${esc(w('trialUntil'))}<input id="dTrial" type="date" value="${u.trial_until ? dIn(u.trial_until) : ''}"></label><label>${esc(w('paidUntil'))}<input id="dPaid" type="date" value="${u.paid_until ? dIn(u.paid_until) : ''}"></label></div><button class="btn sm">${esc(w('saveDates'))}</button></form></div>
+    <div class="card pad"><h3>${esc(w('linkT'))}</h3><form class="form" id="linkForm"><div class="row"><label>${esc(w('months'))}<select id="lMonths"><option>1</option><option>3</option><option>6</option><option>12</option></select></label></div><button class="btn o sm">${esc(w('makeLink'))}</button><p class="note">${esc(w('linkNote'))}</p></form>${(S.data.links || []).filter((k) => k.user_id === u.id).slice(0, 3).map(linkRow).join('')}</div>
+    </div>
+    <div class="card tbl" style="margin-top:14px"><div class="pad" style="padding-bottom:0"><h3>${esc(w('payHist'))} <small>(${pays.length}) · ${money(total)}</small></h3></div>${pays.length ? `<table class="stack"><thead><tr><th>${esc(w('date'))}</th><th>${esc(w('cAmount'))}</th><th>${esc(w('cMethod'))}</th><th>${esc(w('period'))}</th><th>${esc(w('receipt'))}</th><th>${esc(w('note'))}</th><th></th></tr></thead><tbody>${payRows}</tbody></table>` : `<p class="empty">${esc(w('noPays'))}</p>`}</div>`;
+  }
+  if (S.ctab === 'notes') body = `<div class="grid g2"><div class="card pad"><h3>${esc(w('addNote'))}</h3><form class="form" id="noteAdd"><textarea id="nBody" placeholder="${esc(w('notePh'))}" required maxlength="4000"></textarea><button class="btn g">${esc(w('addNote'))}</button></form>
+    <form class="form" id="pinForm" style="margin-top:16px"><label>${esc(w('pinned'))}<input id="aNote" value="${esc(u.admin_note || '')}"></label><button class="btn o sm">${esc(w('save'))}</button></form></div>
+    <div class="card pad"><h3>${esc(w('tNotes'))} <small>(${notes.length})</small></h3>${notes.map((n) => `<div class="line"><time>${esc(day(n.created_at))}</time><div class="body" style="white-space:pre-wrap">${esc(n.body)}</div><button class="btn r sm" data-delnote="${esc(n.id)}">${esc(w('del'))}</button></div>`).join('') || `<p class="note">${esc(w('noNotes'))}</p>`}</div></div>`;
+  if (S.ctab === 'cars') body = `<div class="card tbl" style="margin-bottom:14px"><div class="pad" style="padding-bottom:0"><h3>${esc(w('savedCars'))} <small>(${cars.length})</small></h3></div>${cars.length ? `<table class="stack"><thead><tr><th>${esc(w('vin'))}</th><th>${esc(w('plate'))}</th><th>${esc(w('owner'))}</th><th>${esc(w('cPhone'))}</th><th>${esc(w('date'))}</th></tr></thead><tbody>${cars.map((c) => `<tr class="click" data-car="${esc(c.vin)}"><td class="num">${esc(c.vin)}</td><td class="num">${esc(c.plate || '')}</td><td>${esc(c.customer || '')}</td><td class="num">${esc(c.phone || '')}</td><td>${esc(day(c.updated_at))}</td></tr>`).join('')}</tbody></table>` : `<p class="empty">${esc(w('noCars'))}</p>`}</div>
+    <div class="card pad"><h3>${esc(w('history'))} <small>(${scans.length})</small></h3>${scanRows(scans.slice(0, 100)) || `<p class="note">${esc(w('noScans'))}</p>`}</div>`;
+  if (S.ctab === 'fb') { const fb = S.data.feedback.filter((f) => f.user_id === u.id), lg = S.data.logins.filter((l) => l.user_id === u.id).slice(0, 15);
+    body = `<div class="grid g2"><div class="card pad"><h3>${esc(w('theirFb'))} <small>(${fb.length})</small></h3><div class="list">${fb.map((f) => fbCard(f, false)).join('') || `<p class="note">${esc(w('none'))}</p>`}</div></div><div class="card pad"><h3>${esc(w('logins'))}</h3>${lg.map((l) => `<div class="line"><time>${esc(day(l.created_at))}</time><span class="body">${esc(l.platform || '')} · ${esc(ago(l.created_at))}</span></div>`).join('') || '<p class="note">—</p>'}</div></div>`; }
+  if (S.ctab === 'info') body = `<div class="grid g2"><div class="card pad"><h3>${esc(w('editT'))}</h3><form class="form" id="infoForm"><div class="row"><label>${esc(w('fullName'))}<input id="eName" value="${esc(u.full_name || '')}"></label><label>${esc(w('business'))}<input id="eBiz" value="${esc(u.business_name || '')}"></label><label>${esc(w('bizType'))}<select id="eType">${Object.keys(BIZ).map((k) => `<option value="${k}" ${u.business_type === k ? 'selected' : ''}>${esc(pick(BIZ[k]))}</option>`).join('')}</select></label><label>${esc(w('bizId'))}<input id="eBizId" value="${esc(u.business_id || '')}" inputmode="numeric"></label><label>${esc(w('cPhone'))}<input id="ePhone" value="${esc(u.phone || '')}" inputmode="tel"></label><label>${esc(w('city'))}<input id="eCity" value="${esc(u.city || '')}"></label><label>${esc(w('lang'))}<select id="eLang">${[['ar', 'العربية'], ['he', 'עברית'], ['en', 'English']].map(([k, l]) => `<option value="${k}" ${u.lang === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div><label>${esc(w('address'))}<input id="eAddr" value="${esc(u.address || '')}"></label><button class="btn g">${esc(w('saveInfo'))}</button></form></div>
+    <div class="grid"><div class="card pad"><h3>${esc(w('emailT'))}</h3><form class="form" id="emailForm"><label>${esc(w('newEmail'))}<input id="eEmail" type="email" value="${esc(u.email || '')}" autocomplete="off"></label><button class="btn o sm">${esc(w('setEmail'))}</button></form><form class="form" id="passForm" style="margin-top:12px"><label>${esc(w('newPass'))}<input id="ePass" type="password" minlength="8" autocomplete="new-password"></label><button class="btn o sm">${esc(w('setPass'))}</button></form></div>
+    <div class="card pad"><h3>${esc(w('logoT'))}</h3><div class="acts"><div class="avatar">${u.logo_url ? `<img src="${esc(u.logo_url)}" alt="">` : esc(ini)}</div>${u.logo_url ? '' : `<span class="note">${esc(w('logoNone'))}</span>`}<label class="btn o sm" style="cursor:pointer">${esc(w('logoUp'))}<input type="file" accept="image/png,image/jpeg,image/webp" id="logoFile" hidden></label>${u.logo_url ? `<button class="btn r sm" data-do="dellogo">${esc(w('logoDel'))}</button>` : ''}</div></div></div></div>`;
+  if (S.ctab === 'ctl') body = `<div class="grid g2">
+    <div class="card pad"><h3>${esc(w('accessT'))}</h3><p class="note" style="margin-bottom:10px">${esc(w('blockNote'))}</p><div class="acts">${u.blocked ? `<button class="btn g" data-do="unblock">${esc(w('unblock'))}</button>` : `<button class="btn r" data-do="block">${esc(w('block'))}</button>`}<button class="btn o" data-do="signout">${esc(w('signout'))}</button></div></div>
+    <div class="card pad"><h3>${esc(w('emailT'))}</h3><div class="acts">${u.email_confirmed ? `<span class="chip c-ok">${esc(w('verified'))}</span>` : `<button class="btn o" data-do="confirm">${esc(w('confirmEmail'))}</button><button class="btn o" data-do="resend">${esc(w('resend'))}</button>`}<button class="btn o" data-do="reset">${esc(w('reset'))}</button></div></div>
+    <div class="card pad"><h3>${esc(w('aiT'))}</h3><p style="margin:0 0 10px">${esc(w('kAiToday'))}: <b class="num">${aiToday(u.id)} / ${u.ai_limit ?? 150}</b></p><div class="acts" style="margin-bottom:10px"><button class="btn o sm" data-do="aireset">${esc(w('aiReset'))}</button></div><form class="form" id="aiForm"><label>${esc(w('aiLimit'))}<input id="aiLim" type="number" min="0" max="5000" value="${esc(u.ai_limit ?? '')}" inputmode="numeric"></label><button class="btn o sm">${esc(w('save'))}</button></form></div>
+    <div class="card pad"><h3>${esc(w('roleT'))}</h3><div class="acts"><button class="btn o" data-do="admin">${esc(u.role === 'admin' ? w('removeAdmin') : w('makeAdmin'))}</button></div></div>
+    <div class="card pad danger" style="grid-column:1/-1"><h3 style="color:var(--r)">${esc(w('dangerT'))}</h3><p class="note" style="margin-bottom:10px">${esc(w('delUserNote'))}</p><button class="btn r" data-do="delete">${esc(w('delUser'))}</button></div></div>`;
+  return head + body;
+}
+
+function carsAll() {
   const m = {};
   for (const sc of S.data.scans) { if (!sc.vin) continue; const c = m[sc.vin] || (m[sc.vin] = { vin: sc.vin, make: sc.car_make, scans: [], garages: new Set() }); c.scans.push(sc); c.garages.add(sc.user_id); }
   return Object.values(m).map((c) => ({ ...c, scans: c.scans.sort((a, b) => b.created_at.localeCompare(a.created_at)) })).sort((a, b) => b.scans[0].created_at.localeCompare(a.scans[0].created_at));
 }
-const codesHtml = (list) => (list.length ? list.map((c) => `<span class="code">${esc(c)}</span>`).join('') : `<span class="chip c-ok">${esc(t().noFaults)}</span>`);
-function renderCars() {
-  const x = t(), q = S.cq.trim().toLowerCase();
-  const list = cars().filter((c) => !q || (c.vin + ' ' + c.make).toLowerCase().includes(q));
-  $('#tab-cars').innerHTML = `<div class="tools"><input id="cq" class="search" type="search" placeholder="${esc(x.carSearch)}" aria-label="${esc(x.carSearch)}" value="${esc(S.cq)}"></div>
-  ${list.length ? `<table class="stack"><thead><tr><th>${esc(x.cCar)}</th><th>${esc(x.cScans)}</th><th>${esc(x.cGarages)}</th><th>${esc(x.lastScan)}</th><th>${esc(x.latestFaults)}</th></tr></thead><tbody>${list.map((c) => `<tr data-car="${esc(c.vin)}" tabindex="0"><td class="who"><b>${esc(c.make || '—')}</b><small class="num">${esc(c.vin)}</small></td><td class="num"><b>${c.scans.length}</b></td><td>${c.garages.size > 1 ? `<span class="chip c-info">${c.garages.size}</span>` : '1'}</td><td>${esc(ago(c.scans[0].created_at))}</td><td><div class="codes">${codesHtml(c.scans[0].codes)}</div></td></tr>`).join('')}</tbody></table>` : `<p class="empty">${esc(x.none)}</p>`}`;
+function vCars() {
+  const q = S.cq.trim().toLowerCase(), list = carsAll().filter((c) => !q || (c.vin + ' ' + c.make).toLowerCase().includes(q));
+  return `<div class="tools"><input id="cq" class="search" type="search" placeholder="${esc(w('carSearch'))}" aria-label="${esc(w('carSearch'))}" value="${esc(S.cq)}"></div>
+  <div class="card tbl">${list.length ? `<table class="stack"><thead><tr><th>${esc(w('cCar'))}</th><th>${esc(w('cScans'))}</th><th>${esc(w('cGarages'))}</th><th>${esc(w('lastScan'))}</th><th>${esc(w('latestFaults'))}</th></tr></thead><tbody>${list.slice(0, 500).map((c) => `<tr class="click" data-car="${esc(c.vin)}" tabindex="0"><td class="who"><b>${esc(c.make || '—')}</b><small class="num">${esc(c.vin)}</small></td><td class="num"><b>${c.scans.length}</b></td><td>${c.garages.size > 1 ? `<span class="chip c-info">${c.garages.size}</span>` : '1'}</td><td>${esc(ago(c.scans[0].created_at))}</td><td><div class="codes">${codesHtml(c.scans[0].codes)}</div></td></tr>`).join('')}</tbody></table>` : `<p class="empty">${esc(w('none'))}</p>`}</div>`;
 }
 function fbCard(f, withUser = true) {
-  const x = t(), u = userOf(f.user_id);
-  const kind = f.kind === 'down' ? `<span class="chip c-bad">${ICON.down.replace('<svg', '<svg width="14" height="14"')}${esc(x.fbDown)}</span>` : f.kind === 'up' ? `<span class="chip c-ok">${ICON.up.replace('<svg', '<svg width="14" height="14"')}${esc(x.fbUp)}</span>` : `<span class="chip c-warn">${ICON.flag.replace('<svg', '<svg width="14" height="14"')}${esc(x.fbReport)}</span>`;
-  return `<div class="fb"><div class="top">${kind}${f.code ? `<span class="code">${esc(f.code)}</span>` : ''}${withUser ? `<button class="btn o" data-user="${esc(f.user_id)}" style="min-height:34px;padding:4px 10px">${esc(u.full_name)} · ${esc(u.business_name)}</button>` : ''}<span class="sp"></span><small class="note">${esc(ago(f.created_at))}</small></div>
-  <p>${f.message ? esc(f.message) : `<span class="note">${esc(x.noMsg)}</span>`}</p>${f.answer ? `<q><b>${esc(x.answer)}:</b> ${esc(f.answer)}</q>` : ''}
-  ${f.kind !== 'up' ? `<div class="acts">${f.status === 'open' ? `<button class="btn g" data-fb="${f.id}" data-st="done">${esc(x.markDone)}</button>` : `<span class="chip c-ok">${esc(x.fbDone)}</span><button class="btn o" data-fb="${f.id}" data-st="open">${esc(x.reopen)}</button>`}</div>` : ''}</div>`;
+  const u = userOf(f.user_id);
+  const kind = f.kind === 'down' ? `<span class="chip c-bad">${esc(w('fbDown'))}</span>` : f.kind === 'up' ? `<span class="chip c-ok">${esc(w('fbUp'))}</span>` : `<span class="chip c-warn">${esc(w('fbReport'))}</span>`;
+  return `<div class="fb"><div class="head">${kind}${f.code ? `<span class="code">${esc(f.code)}</span>` : ''}${withUser ? `<button class="btn o sm" data-user="${esc(f.user_id)}">${esc(u.business_name || u.full_name)}</button>` : ''}<span class="sp"></span><small class="note">${esc(ago(f.created_at))}</small></div>
+  <p>${f.message ? esc(f.message) : `<span class="note">${esc(w('noMsg'))}</span>`}</p>${f.answer ? `<q><b>${esc(w('answer'))}:</b> ${esc(f.answer)}</q>` : ''}
+  ${f.kind !== 'up' ? `<div class="acts">${f.status === 'open' ? `<button class="btn g sm" data-fb="${esc(f.id)}" data-st="done">${esc(w('markDone'))}</button>` : `<span class="chip c-ok">${esc(w('fbDone'))}</span><button class="btn o sm" data-fb="${esc(f.id)}" data-st="open">${esc(w('reopen'))}</button>`}</div>` : ''}</div>`;
 }
-function renderFeedback() {
-  const x = t();
-  const F = [['open', x.fbOpen], ['down', x.fbDown], ['report', x.fbReport], ['up', x.fbUp], ['all', x.fbAll]];
+function vFeedback() {
+  const F = [['open', w('fbOpen')], ['down', w('fbDown')], ['report', w('fbReport')], ['up', w('fbUp')], ['all', w('fAll')]];
   const list = S.data.feedback.filter((f) => S.fbFilter === 'all' || (S.fbFilter === 'open' ? f.status === 'open' && f.kind !== 'up' : f.kind === S.fbFilter));
-  $('#tab-feedback').innerHTML = `<div class="tools"><div class="filters" role="group">${F.map(([id, l]) => `<button data-fbf="${id}" aria-pressed="${S.fbFilter === id}">${esc(l)}</button>`).join('')}</div></div><div class="list">${list.map((f) => fbCard(f)).join('') || `<p class="empty">${esc(x.none)}</p>`}</div>`;
-}
-function renderPay() {
-  const x = t(), d = S.data, m = d.payments.filter((p) => thisMonth(p.created_at));
-  const owe = d.users.filter((u) => status(u) === 'unpaid');
-  const meth = (k) => ({ manual: x.mManual, transfer: x.mTransfer, bit: x.mBit, cash: x.mCash, yesh: x.mYesh })[k] || k;
-  const CK = ['price_basic', 'price_plus', 'price_premium', 'pay_url_basic', 'pay_url_plus', 'pay_url_premium', 'contact_phone', 'contact_whatsapp'], cfg = d.config || {};
-  const cfgHtml = `<form class="form box" id="cfgForm" style="margin-bottom:18px"><h3 style="margin:0">${esc(x.cfgT)}</h3><p class="note" style="margin:0">${esc(x.cfgNote)}</p><div class="row3">${CK.map((k) => `<label>${esc(x.cfgK[k])}<input data-cfg="${k}" value="${esc(cfg[k] || '')}" ${k.startsWith('price') ? 'inputmode="numeric"' : k.startsWith('pay_url') ? 'type="url" placeholder="https://"' : 'inputmode="tel"'}></label>`).join('')}</div><button class="btn g">${esc(x.cfgSave)}</button></form>`;
-  $('#tab-pay').innerHTML = cfgHtml + `<div class="two"><div class="box"><h3>${esc(x.owe)} (${owe.length})</h3>${owe.map((u) => `<div class="scan" style="grid-template-columns:1fr auto;align-items:center"><div class="who"><b>${esc(u.full_name)}</b><small>${esc(u.business_name)} · <span class="num">${esc(u.phone)}</span></small></div><button class="btn g" data-user="${esc(u.id)}" data-pay="1">${esc(x.recordPay)}</button></div>`).join('') || `<p class="note">${esc(x.none)}</p>`}</div>
-  <div class="box"><h3>${esc(x.yeshTitle)}</h3><ol class="note" style="margin:0 0 10px;padding-inline-start:20px">${x.yeshSteps.map((l) => `<li>${esc(l)}</li>`).join('')}</ol><div class="acts" style="align-items:center"><span class="chip ${S.yesh ? 'c-ok' : 'c-mut'}">${esc(S.yesh || x.yeshNever)}</span><button class="btn o" data-sync="1">${esc(x.syncNow)}</button></div><p class="note" style="margin-top:10px">${esc(x.monthlyNote)}</p><p class="note">${esc(x.provNote)}</p>${(S.data.links || []).length ? `<h3 style="margin:14px 0 6px;font-size:15px">${esc(x.linksT)}</h3>${S.data.links.slice(0, 5).map((k) => linkRow(k, true)).join('')}` : ''}<div class="kpis" style="margin-top:10px"><div class="kpi" style="background:var(--bg)"><span style="color:var(--mut)">${esc(x.payTotal)}</span><b>₪${m.reduce((a, p) => a + Number(p.amount), 0).toLocaleString('en')}</b></div><div class="kpi" style="background:var(--bg)"><span style="color:var(--mut)">${esc(x.payCount)}</span><b>${m.length}</b></div></div></div></div>
-  <h3 style="margin:22px 0 8px">${esc(x.payments)}</h3><table class="stack"><thead><tr><th>${esc(x.date)}</th><th>${esc(x.user)}</th><th>${esc(x.cAmount)}</th><th>${esc(x.cMonths)}</th><th>${esc(x.cMethod)}</th><th>${esc(x.docNo)}</th></tr></thead><tbody>${d.payments.map((p) => { const u = userOf(p.user_id); return `<tr data-user="${esc(p.user_id)}"><td>${esc(day(p.created_at))}</td><td class="who"><b>${esc(u.full_name)}</b><small>${esc(u.business_name)}</small></td><td><b class="num">₪${esc(p.amount)}</b></td><td class="num">${esc(p.months)}</td><td>${p.method === 'yesh' ? `<span class="chip c-info">${esc(meth(p.method))}</span>` : esc(meth(p.method))}</td><td class="num">${esc(p.doc_number || '')}</td></tr>`; }).join('')}</tbody></table>`;
+  return `<div class="pills" role="group" style="margin-bottom:12px">${F.map(([id, l]) => `<button data-fbf="${id}" aria-pressed="${S.fbFilter === id}">${esc(l)}</button>`).join('')}</div><div class="list">${list.map((f) => fbCard(f)).join('') || `<p class="empty card">${esc(w('none'))}</p>`}</div>`;
 }
 const LCHIP = { open: 'c-warn', paid: 'c-ok', failed: 'c-bad' };
-function linkRow(k, withUser) {
-  const x = t(), u = userOf(k.user_id);
-  const lbl = { open: x.lOpen, paid: x.lPaid, failed: x.lFailed }[k.status];
-  return `<div class="scan" style="grid-template-columns:1fr auto;align-items:center"><div class="who">${withUser ? `<b>${esc(u.business_name || u.full_name)}</b>` : ''}<small><span class="num">₪${esc(k.amount)}</span> · ${esc(k.months)} ${esc(x.months)} · ${esc(ago(k.created_at))}</small></div><div class="acts" style="align-items:center"><span class="chip ${LCHIP[k.status]}">${esc(lbl)}</span>${k.status === 'open' && k.url ? `<button class="btn o" data-copy="${esc(k.id)}" style="min-height:32px;padding:3px 10px;font-size:13px">${esc(x.copy)}</button>${LIVE ? '' : `<button class="btn g" data-demopaid="${esc(k.id)}" style="min-height:32px;padding:3px 10px;font-size:13px">${esc(x.demoPaid)}</button>`}` : ''}</div></div>`;
+function linkRow(k) { return `<div class="line"><div class="body note"><span class="num">${money(k.amount)}</span> · ${esc(k.months)} · ${esc(ago(k.created_at))}</div><span class="chip ${LCHIP[k.status] || 'c-mut'}">${esc(w({ open: 'lOpen', paid: 'lPaid', failed: 'lFailed' }[k.status] || 'lOpen'))}</span>${k.status === 'open' && k.url ? `<button class="btn o sm" data-copy="${esc(k.id)}">${esc(w('copy'))}</button>` : ''}</div>`; }
+function vPay() {
+  const d = S.data, m = d.payments.filter((p) => thisMonth(p.created_at)), owe = d.users.filter((u) => ['unpaid', 'due'].includes(status(u)));
+  return `<div class="kpis"><div class="kpi grn"><span>${esc(w('kIncome'))}</span><b>${money(m.reduce((a, p) => a + Number(p.amount), 0))}</b></div><div class="kpi"><span>${esc(w('payCount'))}</span><b>${m.length}</b></div><div class="kpi red"><span>${esc(w('st_unpaid'))}</span><b>${owe.filter((u) => status(u) === 'unpaid').length}</b></div><div class="kpi amb"><span>${esc(w('st_due'))}</span><b>${owe.filter((u) => status(u) === 'due').length}</b></div></div>
+  <div class="grid g2"><div class="card pad"><h3>${esc(w('owe'))} <small>(${owe.length})</small></h3>${owe.map((u) => `<div class="line"><div class="body who"><b>${esc(u.business_name || u.full_name)}</b><small><span class="num">${esc(u.phone || '')}</span> · ${esc(day(untilOf(u)))}</small></div>${chip(status(u))}<button class="btn g sm" data-user="${esc(u.id)}" data-tab2="sub">${esc(w('recordPay'))}</button></div>`).join('') || `<p class="note">${esc(w('allGood'))}</p>`}</div>
+  <div class="card pad"><h3>${esc(w('yeshTitle'))}</h3><p class="note" style="margin-bottom:10px">${esc(w('yeshInfo'))}</p><div class="acts"><span class="note">${esc(w('lastSync'))}:</span><span class="chip ${S.yesh ? 'c-ok' : 'c-mut'}">${esc(S.yesh || w('never'))}</span><button class="btn o sm" data-sync="1">${esc(w('syncNow'))}</button></div>${(d.links || []).slice(0, 5).map(linkRow).join('')}</div></div>
+  <div class="card tbl" style="margin-top:14px"><div class="pad" style="padding-bottom:0"><h3>${esc(w('payments'))} <small>(${d.payments.length})</small><span class="sp"></span><button class="btn o sm" data-export="pays">${ic('dl')} ${esc(w('export'))}</button></h3></div>${d.payments.length ? `<table class="stack"><thead><tr><th>${esc(w('date'))}</th><th>${esc(w('user'))}</th><th>${esc(w('cAmount'))}</th><th>${esc(w('cMethod'))}</th><th>${esc(w('period'))}</th><th>${esc(w('receipt'))}</th></tr></thead><tbody>${d.payments.slice(0, 500).map((p) => { const u = userOf(p.user_id); return `<tr class="click" data-user="${esc(p.user_id)}" data-tab2="sub"><td>${esc(day(p.created_at))}</td><td class="who"><b>${esc(u.business_name || u.full_name)}</b></td><td><b class="num">${money(p.amount)}</b></td><td>${esc(meth(p.method))}</td><td>${p.period_from ? `${esc(day(p.period_from))} ← ${esc(day(p.period_until))}` : esc(p.months || '')}</td><td class="num">${esc(p.doc_number || '')}</td></tr>`; }).join('')}</tbody></table>` : `<p class="empty">${esc(w('noPays'))}</p>`}</div>`;
 }
-function renderCarDrawer() {
-  const x = t(), c = cars().find((v) => v.vin === S.selCar); if (!c) { S.selCar = null; return renderDrawer(); }
-  $('#panel').innerHTML = `<div class="ph"><div><h2>${esc(c.make || '—')}</h2><p class="note num" style="margin:4px 0 8px">${esc(c.vin)}</p><span class="chip c-info">${c.garages.size} ${esc(x.cGarages)}</span> <span class="chip c-mut">${c.scans.length} ${esc(x.cScans)}</span></div><button class="x" data-close aria-label="${esc(x.close)}">×</button></div>
-  ${c.garages.size > 1 ? `<p class="note" style="background:var(--card);border-radius:14px;padding:10px 12px;margin-top:14px">${esc(x.sharedNote)}</p>` : ''}
-  <div class="sec"><h3>${esc(x.carHistory)}</h3>${c.scans.map((sc) => { const u = userOf(sc.user_id); return `<div class="scan"><time>${esc(day(sc.created_at))}</time><div><button class="btn o" data-user="${esc(sc.user_id)}" style="min-height:32px;padding:3px 10px;font-size:13px">${esc(u.business_name || u.full_name)}</button>${sc.km_since_clear != null ? ` <small class="note">${esc(x.km(Number(sc.km_since_clear).toLocaleString('en')))}</small>` : ''}<div class="codes" style="margin-top:6px">${codesHtml(sc.codes)}</div></div></div>`; }).join('')}</div>`;
-}
-function renderDrawer() {
-  const dr = $('#drawer');
-  if (S.selCar && !S.sel) { renderCarDrawer(); if (!dr.classList.contains('open')) { dr.classList.add('open'); dr.setAttribute('aria-hidden', 'false'); $('#panel').scrollTop = 0; } return; }
-  if (!S.sel) { dr.classList.remove('open'); dr.setAttribute('aria-hidden', 'true'); return; }
-  const x = t(), u = S.data.users.find((v) => v.id === S.sel); if (!u) { S.sel = null; return renderDrawer(); }
-  const st = status(u), scans = S.data.scans.filter((s) => s.user_id === u.id), fb = S.data.feedback.filter((f) => f.user_id === u.id), lg = S.data.logins.filter((l) => l.user_id === u.id).slice(0, 5);
-  const subLine = st === 'trial' ? `${x.trialUntil} ${day(u.trial_until)}` : u.paid_until ? `${x.until} ${day(u.paid_until)}` : '';
-  $('#panel').innerHTML = `<div class="ph"><div><h2>${esc(u.full_name)}</h2><p class="note" style="margin:4px 0 8px">${esc(u.business_name)} · ${esc(u.city)}</p>${chip(st)} ${u.role === 'admin' ? '<span class="chip c-mut">admin</span>' : ''}</div><button class="x" data-close aria-label="${esc(x.close)}">×</button></div>
-  <div class="sec"><h3>${esc(x.details)}</h3><dl><dt>${esc(x.email)}</dt><dd><span class="num">${esc(u.email)}</span> ${u.email_confirmed ? `<span class="chip c-ok">${esc(x.verified)}</span>` : `<span class="chip c-warn">${esc(x.notVerified)}</span>`}</dd><dt>${esc(x.phone)}</dt><dd class="num">${esc(u.phone)}</dd><dt>${esc(x.bizType)}</dt><dd>${esc(x.biz[u.business_type] || u.business_type || '—')}</dd><dt>${esc(x.bizId)}</dt><dd class="num">${esc(u.business_id || '—')}</dd><dt>${esc(x.city)}</dt><dd>${esc(u.city)}</dd><dt>${esc(x.address)}</dt><dd>${esc(u.address || '—')}</dd><dt>${esc(x.joined)}</dt><dd>${esc(day(u.created_at))}</dd><dt>${esc(x.cSeen)}</dt><dd>${esc(ago(u.last_seen))}</dd><dt>${esc(x.device)}</dt><dd>${esc(u.platform || '—')} · ${esc(u.lang)}</dd></dl></div>
-  <div class="sec"><h3>${esc(x.subT)} ${subLine ? '· ' + esc(subLine) : ''}</h3><form class="form" id="payForm"><b>${esc(x.recordPay)}</b><div class="row3"><label>${esc(x.amount)}<input id="pAmount" type="number" min="0" step="1" value="99" inputmode="numeric"></label><label>${esc(x.months)}<input id="pMonths" type="number" min="1" max="24" value="1" inputmode="numeric"></label><label>${esc(x.method)}<select id="pMethod"><option value="transfer">${esc(x.mTransfer)}</option><option value="bit">${esc(x.mBit)}</option><option value="cash">${esc(x.mCash)}</option><option value="manual">${esc(x.mManual)}</option></select></label></div><button class="btn g">${esc(x.save)}</button></form>
-  <div class="acts" style="margin-top:8px"><button class="btn o" data-do="unpaid">${esc(x.markUnpaid)}</button><button class="btn o" data-do="trial">${esc(x.extendTrial)}</button><button class="btn o" data-do="cancel">${esc(x.cancelSub)}</button></div>
-  <form class="form" id="linkForm" style="margin-top:12px"><b>${esc(x.payLinkT)}</b><div class="row3"><label>${esc(x.months)}<select id="lMonths"><option>1</option><option>3</option><option>6</option><option>12</option></select></label></div><button class="btn g">${esc(x.payLink)}</button><p class="note" style="margin:0">${esc(x.payLinkNote)}</p></form>
-  ${(S.data.links || []).filter((k) => k.user_id === u.id).slice(0, 3).map((k) => linkRow(k, false)).join('')}</div>
-  <div class="sec"><h3>${esc(x.pkg)}: ${pkgChip(u)}</h3><p class="note">${esc(x.pkgNote)}</p><div class="acts" role="group">${['basic', 'plus', 'premium'].map((k) => `<button class="btn ${u.package === k ? 'g' : 'o'}" data-pkg="${k}" aria-pressed="${u.package === k}">${esc(PKG(k))}</button>`).join('')}</div></div>
-  <div class="sec"><h3>${esc(x.grantT)}</h3><p class="note">${u.grant_package ? (grantOn(u) ? `${esc(x.gNow)} ${esc(day(u.grant_until))} · ${esc(PKG(u.grant_package))}` : Date.parse(u.grant_from) > now ? `${esc(x.gLater)} ${esc(day(u.grant_from))} → ${esc(day(u.grant_until))} · ${esc(PKG(u.grant_package))}` : `${esc(x.gEnded)} ${esc(day(u.grant_until))}`) : esc(x.gNone)}</p>
-  <form class="form" id="grantForm"><div class="row3"><label>${esc(x.grantPkg)}<select id="gPkg">${['plus', 'basic'].map((k) => `<option value="${k}" ${(u.grant_package || 'plus') === k ? 'selected' : ''}>${esc(PKG(k))}</option>`).join('')}</select></label><label>${esc(x.gFrom)}<input id="gFrom" type="date" value="${esc(dIn(u.grant_package ? u.grant_from : null))}"></label><label>${esc(x.gTo)}<input id="gTo" type="date" value="${esc(u.grant_package ? dIn(u.grant_until) : '')}"></label></div>
-  <div class="acts"><button type="button" class="btn o" data-grant="1">${esc(x.g1m)}</button><button type="button" class="btn o" data-grant="2">${esc(x.g2m)}</button><button class="btn g">${esc(x.gSave)}</button>${u.grant_package ? `<button type="button" class="btn r" data-do="ungrant">${esc(x.gRemove)}</button>` : ''}</div></form></div>
-  <div class="sec"><h3>${esc(x.editT)}</h3>
-  <form class="form" id="infoForm"><div class="row3"><label>${esc(x.fullName)}<input id="eName" value="${esc(u.full_name)}"></label><label>${esc(x.business)}<input id="eBiz" value="${esc(u.business_name)}"></label><label>${esc(x.phone)}<input id="ePhone" value="${esc(u.phone)}" inputmode="tel"></label><label>${esc(x.city)}<input id="eCity" value="${esc(u.city)}"></label></div><button class="btn">${esc(x.saveInfo)}</button></form>
-  <form class="form" id="emailForm" style="margin-top:10px"><label>${esc(x.newEmail)}<input id="eEmail" type="email" value="${esc(u.email)}" autocomplete="off"></label><button class="btn o">${esc(x.setEmail)}</button></form>
-  <form class="form" id="passForm" style="margin-top:10px"><label>${esc(x.newPass)}<input id="ePass" type="password" minlength="8" autocomplete="new-password"></label><button class="btn o">${esc(x.setPass)}</button></form></div>
-  <div class="sec"><h3>${esc(x.control)}</h3><div class="acts">${u.blocked ? `<button class="btn g" data-do="unblock">${esc(x.unblock)}</button>` : `<button class="btn r" data-do="block">${esc(x.block)}</button>`}<button class="btn o" data-do="reset">${esc(x.reset)}</button><button class="btn o" data-do="admin">${esc(u.role === 'admin' ? x.removeAdmin : x.makeAdmin)}</button></div>
-  <form class="form" id="noteForm" style="margin-top:10px"><label>${esc(x.adminNote)}<textarea id="aNote">${esc(u.admin_note)}</textarea></label><button class="btn">${esc(x.saveNote)}</button></form></div>
-  <div class="sec"><h3>${esc(x.history)} (${scans.length})</h3>${scans.slice(0, 30).map((s) => `<div class="scan"><time>${esc(day(s.created_at))}</time><div><button class="btn o" data-car="${esc(s.vin || '')}" style="min-height:30px;padding:2px 8px;font-size:13px">${esc(s.car_make || '—')}</button> <small class="note num">${esc(s.vin || '')}</small><div class="codes" style="margin-top:4px">${s.codes.length ? s.codes.map((c) => `<span class="code">${esc(c)}</span>`).join('') : `<span class="chip c-ok">${esc(x.noFaults)}</span>`}</div></div></div>`).join('') || `<p class="note">${esc(x.noScans)}</p>`}</div>
-  <div class="sec"><h3>${esc(x.feedbackT)} (${fb.length})</h3><div class="list">${fb.map((f) => fbCard(f, false)).join('') || `<p class="note">${esc(x.none)}</p>`}</div></div>
-  <div class="sec"><h3>${esc(x.logins)}</h3>${lg.map((l) => `<div class="scan"><time>${esc(day(l.created_at))}</time><span>${esc(l.platform || '')} · ${esc(ago(l.created_at))}</span></div>`).join('') || `<p class="note">—</p>`}</div>`;
-  if (!dr.classList.contains('open')) { dr.classList.add('open'); dr.setAttribute('aria-hidden', 'false'); $('#panel').scrollTop = 0; }
+function vSystem() {
+  const runs = S.data.selftest, last = runs[0];
+  const sName = (n) => (S.lang === 'en' ? n : (STEPS[n] ? STEPS[n][LI[S.lang]] : n));
+  return `<div class="grid g2"><div class="card pad"><h3>${esc(w('sysT'))}</h3><p class="note" style="margin-bottom:12px">${esc(w('sysNote'))}</p>${last ? `<div class="paystate">${last.finished_at ? (last.ok ? `<span class="chip c-ok">${esc(w('sysOk'))}</span>` : `<span class="chip c-bad">${esc(w('sysBad'))}</span>`) : `<span class="chip c-info">${esc(w('sysRun'))}</span>`}<b class="num">${last.passed ?? 0}/${(last.passed ?? 0) + (last.failed ?? 0)}</b><span class="note">${esc(day(last.started_at))} · ${esc(ago(last.started_at))}</span></div>
+    <h3 style="margin-top:16px">${esc(w('steps'))}</h3>${(last.steps || []).map((s) => `<div class="step"><span class="dot" style="background:${s.ok ? 'var(--g)' : 'var(--r)'}"></span><span style="flex:1">${esc(sName(s.step))}${s.error ? `<br><small class="note" style="color:var(--r)">${esc(s.error)}</small>` : ''}</span><small class="note num">${esc(s.ms)} ms</small></div>`).join('')}` : `<p class="note">${esc(w('sysNone'))}</p>`}</div>
+  <div class="grid"><div class="card pad"><h3>${esc(w('runs'))}</h3>${runs.map((r) => `<div class="line"><time>${esc(day(r.started_at))}</time><span class="body">${r.finished_at ? (r.ok ? `<span class="chip c-ok">${esc(w('passed'))}</span>` : `<span class="chip c-bad">${esc(w('failedW'))}</span>`) : `<span class="chip c-info">${esc(w('sysRun'))}</span>`} <span class="num note">${r.passed ?? 0}/${(r.passed ?? 0) + (r.failed ?? 0)}</span></span></div>`).join('') || `<p class="note">${esc(w('sysNone'))}</p>`}</div>
+  <div class="card pad"><h3>${esc(w('backupT'))}</h3><p class="note">${esc(w('backupNote'))}</p></div></div></div>`;
 }
 const MAKES = ['toyota', 'hyundai', 'kia', 'mazda', 'skoda', 'volkswagen', 'mitsubishi', 'suzuki', 'nissan', 'chevrolet', 'ford', 'honda', 'subaru', 'renault', 'dacia', 'peugeot', 'citroen', 'seat', 'cupra', 'audi', 'bmw', 'mercedesbenz', 'opel', 'fiat', 'alfaromeo', 'jeep', 'volvo', 'lexus', 'mini', 'landrover', 'jaguar', 'porsche', 'polestar', 'tesla', 'isuzu', 'daihatsu', 'ssangyong', 'chery', 'geely', 'mg', 'byd', 'greatwall', 'haval', 'lynkco', 'jaecoo', 'omoda', 'genesis'];
 const NAMES = { mercedesbenz: 'Mercedes-Benz', alfaromeo: 'Alfa Romeo', landrover: 'Land Rover', greatwall: 'Great Wall', lynkco: 'Lynk & Co', ssangyong: 'SsangYong', bmw: 'BMW', mg: 'MG', byd: 'BYD' };
 const brandKey = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 40);
 const brandName = (k) => NAMES[k] || k[0].toUpperCase() + k.slice(1);
-function renderBrands() {
-  const x = t(), have = Object.fromEntries((S.data.brands || []).map((b) => [b.make, b.url]));
-  const keys = [...new Set([...MAKES, ...Object.keys(have)])];
-  $('#tab-brands').innerHTML = `<div class="box" style="margin-bottom:14px"><h3 style="margin-top:0">${esc(x.brT)}</h3><p class="note" style="margin:0">${esc(x.brNote)}</p>
-  <form class="form" id="brandAdd" style="margin-top:10px"><div class="row3"><label>${esc(x.brOther)}<input id="brNew" autocomplete="off" placeholder="e.g. Lada"></label></div><button class="btn o">${esc(x.brAdd)}</button></form></div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px">${keys.map((k) => `<div class="box" style="display:grid;gap:8px;align-content:start"><b>${esc(brandName(k))}</b>
-  <div style="height:84px;display:grid;place-items:center;background:var(--bg);border-radius:12px">${have[k] ? `<img src="${esc(have[k])}" alt="${esc(brandName(k))}" style="max-height:76px;max-width:90%">` : `<span class="note">${esc(x.brNone)}</span>`}</div>
-  <label class="btn ${have[k] ? 'o' : 'g'}" style="text-align:center;cursor:pointer">${esc(have[k] ? x.brRep : x.brUp)}<input type="file" accept="image/png,image/jpeg,image/webp" data-brand="${esc(k)}" hidden></label>
-  ${have[k] ? `<button class="btn r" data-brdel="${esc(k)}">${esc(x.brDel)}</button>` : ''}</div>`).join('')}</div>`;
+function vBrands() {
+  const have = Object.fromEntries((S.data.brands || []).map((b) => [b.make, b.url])), keys = [...new Set([...MAKES, ...Object.keys(have)])];
+  return `<div class="card pad" style="margin-bottom:14px"><p class="note">${esc(w('brNote'))}</p><form class="form" id="brandAdd" style="margin-top:10px;max-width:420px"><label>${esc(w('brOther'))}<input id="brNew" autocomplete="off" placeholder="e.g. Lada"></label><button class="btn o sm">${esc(w('brAdd'))}</button></form></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px">${keys.map((k) => `<div class="card pad" style="display:grid;gap:8px;align-content:start"><b>${esc(brandName(k))}</b>
+  <div style="height:80px;display:grid;place-items:center;background:var(--surface2);border-radius:10px">${have[k] ? `<img src="${esc(have[k])}" alt="${esc(brandName(k))}" style="max-height:70px;max-width:90%">` : `<span class="note">${esc(w('brNone'))}</span>`}</div>
+  <label class="btn ${have[k] ? 'o' : 'g'} sm" style="cursor:pointer">${esc(have[k] ? w('brRep') : w('brUp'))}<input type="file" accept="image/png,image/jpeg,image/webp" data-brand="${esc(k)}" hidden></label>
+  ${have[k] ? `<button class="btn r sm" data-brdel="${esc(k)}">${esc(w('brDel'))}</button>` : ''}</div>`).join('')}</div>`;
+}
+function vSettings() {
+  const cfg = S.data.config || {};
+  return `<div class="grid g2"><form class="card pad form" id="cfgForm"><h3 style="margin:0">${esc(w('cfgT'))}</h3><p class="note">${esc(w('cfgNote'))}</p><div class="row">${Object.keys(CFGK).map((k) => `<label>${esc(pick(CFGK[k]))}<input data-cfg="${k}" value="${esc(cfg[k] || '')}" ${k.startsWith('price') ? 'inputmode="numeric"' : k.startsWith('pay_url') ? 'type="url" placeholder="https://"' : 'inputmode="tel"'}></label>`).join('')}</div><button class="btn g">${esc(w('cfgSave'))}</button></form>
+  <div class="grid"><div class="card pad"><h3>${esc(w('lookT'))}</h3><div class="pills">${['light', 'dark', 'auto'].map((k) => `<button data-theme="${k}" aria-pressed="${S.theme === k}">${esc(w(k))}</button>`).join('')}</div><div class="pills" style="margin-top:10px">${[['ar', 'العربية'], ['he', 'עברית'], ['en', 'English']].map(([k, l]) => `<button data-lang="${k}" aria-pressed="${S.lang === k}">${l}</button>`).join('')}</div></div>
+  <div class="card pad"><h3>${esc(w('secT'))}</h3><p class="note">${esc(w('secNote'))}</p></div></div></div>`;
+}
+function renderCarDrawer() {
+  const dr = $('#drawer');
+  if (!S.selCar) { dr.classList.remove('open'); dr.setAttribute('aria-hidden', 'true'); return; }
+  const c = carsAll().find((v) => v.vin === S.selCar); if (!c) { S.selCar = null; return renderCarDrawer(); }
+  $('#panel').innerHTML = `<div class="acts"><div><h2 style="margin:0">${esc(c.make || '—')}</h2><p class="note num">${esc(c.vin)}</p></div><button class="xbtn" data-close aria-label="${esc(w('close'))}">×</button></div>
+  <div class="acts" style="margin:8px 0"><span class="chip c-info">${c.garages.size} ${esc(w('cGarages'))}</span><span class="chip c-mut">${c.scans.length} ${esc(w('cScans'))}</span></div>
+  ${c.garages.size > 1 ? `<p class="note" style="background:var(--surface2);border-radius:10px;padding:10px 12px">${esc(w('sharedNote'))}</p>` : ''}
+  <h3 style="font-size:15px">${esc(w('carHistory'))}</h3>${c.scans.map((sc) => { const u = userOf(sc.user_id); return `<div class="line"><time>${esc(day(sc.created_at))}</time><div class="body"><button class="btn o sm" data-user="${esc(sc.user_id)}">${esc(u.business_name || u.full_name)}</button><div class="codes" style="margin-top:6px">${codesHtml(sc.codes)}</div></div></div>`; }).join('')}`;
+  if (!dr.classList.contains('open')) { dr.classList.add('open'); dr.setAttribute('aria-hidden', 'false'); $('#panel').scrollTop = 0; }
 }
 function render() {
+  now = Date.now();
   renderStatic();
   if (!S.data) return;
   const fid = ['q', 'cq'].includes(document.activeElement?.id) ? document.activeElement.id : null, pos = fid ? document.activeElement.selectionStart : 0;
-  renderTop(); renderUsers(); renderCars(); renderFeedback(); renderPay(); renderBrands(); renderDrawer();
-  if (fid) { const el = $('#' + fid); el.focus(); el.setSelectionRange(pos, pos); }
-  window.claude?.hot?.snapshot?.(() => ({ tab: S.tab, q: S.q, cq: S.cq, filter: S.filter, fbFilter: S.fbFilter, sel: S.sel, selCar: S.selCar }));
+  renderMenu();
+  const V = { home: vHome, users: vUsers, customer: vCustomer, cars: vCars, feedback: vFeedback, pay: vPay, system: vSystem, brands: vBrands, settings: vSettings };
+  const titleKey = { home: 'nHome', users: 'nUsers', customer: 'nUsers', cars: 'nCars', feedback: 'nFb', pay: 'nPay', system: 'nSys', brands: 'nBrands', settings: 'nSet' }[S.view] || 'nHome';
+  $('#view').innerHTML = (V[S.view] || vHome)();
+  const cu = S.view === 'customer' && S.data.users.find((u) => u.id === S.sel);
+  $('#crumb').textContent = cu ? w('nUsers') : w('app'); $('#pageTitle').textContent = cu ? (cu.business_name || cu.full_name) : w(titleKey);
+  renderCarDrawer();
+  if (fid) { const el = $('#' + fid); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
 }
+const go = (view) => { S.view = view; S.selCar = null; render(); window.scrollTo(0, 0); };
+const openUser = (id, tab) => { S.sel = id; S.ctab = tab || 'ov'; S.view = 'customer'; S.selCar = null; render(); window.scrollTo(0, 0); };
 
 // ---------- events ----------
-document.addEventListener('click', (e) => {
-  const b = e.target.closest('button, tr[data-user], tr[data-car]'); if (!b) { return; }
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button, tr[data-user], tr[data-car]'); if (!b || b.closest('#dlg')) return;
   if (b.dataset.lang) { S.lang = b.dataset.lang; try { localStorage.setItem('haskia.admin.lang', S.lang); } catch {} return render(); }
-  if (b.dataset.tab) { S.tab = b.dataset.tab; return render(); }
+  if (b.dataset.theme) { S.theme = b.dataset.theme; try { localStorage.setItem('haskia.admin.theme', S.theme); } catch {} return render(); }
+  if (b.dataset.view) return go(b.dataset.view);
+  if (b.dataset.goto) { const g = b.dataset.goto; if (g === 'pay' || g === 'feedback') return go(g); S.filter = g; return go('users'); }
   if (b.dataset.filter) { S.filter = b.dataset.filter; return render(); }
   if (b.dataset.fbf) { S.fbFilter = b.dataset.fbf; return render(); }
-  if (b.dataset.sync) return act(async () => { if (LIVE) { const { error } = await sb.functions.invoke('yesh-sync'); if (error) throw error; S.data = await api.load(); await loadYesh(); } else S.yesh = t().yeshDemo; }, t().synced);
-  if (b.dataset.copy) { const k = S.data.links.find((v) => v.id === b.dataset.copy); navigator.clipboard?.writeText(k.url).catch(() => {}); return toast(t().t_link); }
-  if (b.dataset.demopaid) return act(() => api.demoPaid(b.dataset.demopaid), t().t_paid);
-  if (b.dataset.brdel) return act(() => api.delBrand(b.dataset.brdel), t().t_brandDel);
-  if (b.dataset.fb) return act(() => api.setFeedback(Number(b.dataset.fb), b.dataset.st), t().t_saved);
-  if (b.dataset.car) { S.selCar = b.dataset.car; S.sel = null; return render(); }
-  if (b.dataset.user) { S.sel = b.dataset.user; S.selCar = null; render(); if (b.dataset.pay) $('#pAmount')?.focus(); return; }
-  if (b.hasAttribute('data-close')) { S.sel = null; S.selCar = null; return render(); }
-  const u = S.sel && S.data.users.find((v) => v.id === S.sel);
-  if (u && b.dataset.pkg) return act(() => api.updateUser(u.id, { package: b.dataset.pkg }), t().t_saved);
-  if (u && b.dataset.grant) { const from = new Date(), until = new Date(); until.setMonth(until.getMonth() + Number(b.dataset.grant)); return act(() => api.updateUser(u.id, { grant_package: $('#gPkg').value, grant_from: from.toISOString(), grant_until: until.toISOString() }), t().t_grant); }
-  if (u && b.dataset.do) {
-    const x = t(), d = b.dataset.do;
-    if (d === 'block') return act(() => api.updateUser(u.id, { blocked: true }), x.t_blocked);
-    if (d === 'unblock') return act(() => api.updateUser(u.id, { blocked: false }), x.t_unblocked);
-    if (d === 'unpaid') return act(() => api.updateUser(u.id, { sub_status: 'unpaid' }), x.t_saved);
-    if (d === 'cancel') return act(() => api.updateUser(u.id, { sub_status: 'cancelled' }), x.t_saved);
-    if (d === 'trial') { const base = Math.max(now, Date.parse(u.trial_until || 0)); return act(() => api.updateUser(u.id, { sub_status: 'trial', trial_until: new Date(base + 7 * D).toISOString() }), x.t_saved); }
-    if (d === 'admin') return act(() => api.updateUser(u.id, { role: u.role === 'admin' ? 'user' : 'admin' }), x.t_saved);
-    if (d === 'reset') return act(() => api.sendReset(u.email), x.t_reset);
-    if (d === 'ungrant') return act(() => api.updateUser(u.id, { grant_package: null, grant_from: null, grant_until: null }), x.t_grantOff);
+  if (b.dataset.ctab) { S.ctab = b.dataset.ctab; return render(); }
+  if (b.dataset.export === 'users') return csv('haskia-subscribers.csv', [[w('business'), w('fullName'), w('email'), w('cPhone'), w('city'), w('cStatus'), w('cPkg'), w('cUntil'), w('cScans'), w('joined'), w('cSeen')], ...usersList().map((u) => [u.business_name, u.full_name, u.email, u.phone, u.city, w('st_' + status(u)), w(pkgOf(u)), untilOf(u) ? dIn(untilOf(u)) : '', S.data.scans.filter((s) => s.user_id === u.id).length, dIn(u.created_at), u.last_seen ? dIn(u.last_seen) : ''])]);
+  if (b.dataset.export === 'pays') return csv('haskia-payments.csv', [[w('date'), w('business'), w('email'), w('cAmount'), w('cMethod'), w('months'), w('receipt'), w('note')], ...S.data.payments.map((p) => { const u = userOf(p.user_id); return [dIn(p.created_at), u.business_name || u.full_name, u.email, p.amount, meth(p.method), p.months, p.doc_number, p.note]; })]);
+  if (b.dataset.sync) return act(async () => { const { error } = await sb.functions.invoke('yesh-sync'); if (error) throw error; S.data = await api.load(); await loadYesh(); }, w('t_saved'));
+  if (b.dataset.copy) { const k = S.data.links.find((v) => String(v.id) === b.dataset.copy); if (k) navigator.clipboard?.writeText(k.url).catch(() => {}); return toast(w('t_link')); }
+  if (b.dataset.brdel) return act(() => api.delBrand(b.dataset.brdel), w('t_brandDel'));
+  if (b.dataset.fb) return act(() => api.setFeedback(b.dataset.fb, b.dataset.st), w('t_saved'));
+  if ('car' in b.dataset) { if (!b.dataset.car) return; S.selCar = b.dataset.car; return render(); }
+  if (b.dataset.user) return openUser(b.dataset.user, b.dataset.tab2);
+  if (b.hasAttribute('data-close')) { S.selCar = null; return render(); }
+  const u = S.view === 'customer' && S.data.users.find((v) => v.id === S.sel); if (!u) return;
+  if (b.dataset.delpay) { if (await ask(w('delPayQ'), { danger: true })) act(() => api.delPayment(b.dataset.delpay), w('t_saved')); return; }
+  if (b.dataset.delnote) { if (await ask(w('delNoteQ'), { danger: true })) act(() => api.delNote(b.dataset.delnote), w('t_saved')); return; }
+  if (b.dataset.pkg) return act(() => api.updateUser(u.id, { package: b.dataset.pkg }), w('t_saved'));
+  if (b.dataset.grant) { const from = new Date(), until = new Date(); until.setMonth(until.getMonth() + Number(b.dataset.grant)); return act(() => api.updateUser(u.id, { grant_package: $('#gPkg').value, grant_from: from.toISOString(), grant_until: until.toISOString() }), w('t_grant')); }
+  const d = b.dataset.do; if (!d) return;
+  if (d === 'ungrant') return act(() => api.updateUser(u.id, { grant_package: null, grant_from: null, grant_until: null }), w('t_grantOff'));
+  if (d === 'block') { if (!(await ask(w('blockQ'), { danger: true }))) return; return act(async () => { await api.admin({ action: 'block', user_id: u.id, blocked: true }); u.blocked = true; await api.signout(u.id).catch(() => {}); }, w('t_blocked')); }
+  if (d === 'unblock') return act(async () => { await api.admin({ action: 'block', user_id: u.id, blocked: false }); u.blocked = false; }, w('t_unblocked'));
+  if (d === 'signout') return act(() => api.signout(u.id), w('t_signout'));
+  if (d === 'confirm') return act(async () => { await api.admin({ action: 'confirm_email', user_id: u.id }); u.email_confirmed = true; }, w('t_confirmed'));
+  if (d === 'resend') return act(async () => { const { error } = await sb.auth.resend({ type: 'signup', email: u.email }); if (error) throw error; }, w('t_resend'));
+  if (d === 'reset') return act(async () => { const { error } = await sb.auth.resetPasswordForEmail(u.email); if (error) throw error; }, w('t_reset'));
+  if (d === 'admin') { if (!(await ask((u.role === 'admin' ? w('removeAdmin') : w('makeAdmin')) + ': ' + (u.business_name || u.full_name)))) return; return act(() => api.updateUser(u.id, { role: u.role === 'admin' ? 'user' : 'admin' }), w('t_saved')); }
+  if (d === 'aireset') return act(() => api.resetAi(u.id), w('t_ai'));
+  if (d === 'dellogo') return act(() => api.delLogo(u), w('t_saved'));
+  if (d === 'delete') {
+    if (u.role === 'admin') return toast(w('delAdminFirst'));
+    const typed = await ask(w('delUserQ') + ' ' + u.email, { input: true, danger: true }); if (typed === false) return;
+    if (String(typed).trim().toLowerCase() !== String(u.email).toLowerCase()) return toast(w('typeMismatch'));
+    return act(async () => { await api.admin({ action: 'delete_user', user_id: u.id }); S.data.users = S.data.users.filter((v) => v.id !== u.id); S.view = 'users'; S.sel = null; }, w('t_deleted'));
   }
 });
-document.addEventListener('click', (e) => { if (e.target.classList?.contains('shade')) { S.sel = null; S.selCar = null; render(); } });
+document.addEventListener('click', (e) => { if (e.target.classList?.contains('shade')) { S.selCar = null; render(); } });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && (S.sel || S.selCar)) { S.sel = null; S.selCar = null; render(); }
-  if (e.key === 'Enter' && e.target.matches?.('tr[data-user]')) { S.sel = e.target.dataset.user; render(); }
+  if (e.key === 'Escape' && S.selCar) { S.selCar = null; render(); }
+  if (e.key === 'Enter' && e.target.matches?.('tr[data-user]')) openUser(e.target.dataset.user, e.target.dataset.tab2);
   if (e.key === 'Enter' && e.target.matches?.('tr[data-car]')) { S.selCar = e.target.dataset.car; render(); }
 });
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'pkgF') { S.pkgF = e.target.value; return render(); }
+  const okType = (f) => ['image/png', 'image/jpeg', 'image/webp'].includes(f.type) && f.size <= 1048576;
+  if (e.target.id === 'logoFile' && e.target.files?.[0]) { const f = e.target.files[0], u = S.data.users.find((v) => v.id === S.sel); if (!okType(f)) { e.target.value = ''; return toast(w('brBig')); } return act(() => api.saveLogo(u, f), w('t_logo')); }
   const inp = e.target.closest?.('input[data-brand]'); if (!inp || !inp.files?.[0]) return;
-  const f = inp.files[0];
-  if (!['image/png', 'image/jpeg', 'image/webp'].includes(f.type) || f.size > 1048576) { inp.value = ''; return toast(t().brBig); }
-  act(() => api.saveBrand(inp.dataset.brand, f), t().t_brand);
+  const f = inp.files[0]; if (!okType(f)) { inp.value = ''; return toast(w('brBig')); }
+  act(() => api.saveBrand(inp.dataset.brand, f), w('t_brand'));
 });
 document.addEventListener('input', (e) => { if (e.target.id === 'q') { S.q = e.target.value; render(); } if (e.target.id === 'cq') { S.cq = e.target.value; render(); } });
 document.addEventListener('submit', (e) => {
+  if (e.target.id === 'dlgForm') return;
   e.preventDefault();
-  const u = S.sel && S.data.users.find((v) => v.id === S.sel);
-  if (e.target.id === 'payForm' && u) {
-    const amount = Number($('#pAmount').value), months = Math.max(1, Math.round(Number($('#pMonths').value) || 1)), method = $('#pMethod').value;
-    if (!(amount >= 0)) return;
-    const base = Math.max(now, Date.parse(u.paid_until || 0) || 0);
-    return act(async () => { await api.addPayment({ user_id: u.id, amount, currency: 'ILS', method, months }); await api.updateUser(u.id, { sub_status: 'active', paid_until: new Date(base + months * 30 * D).toISOString() }); }, t().t_paid);
-  }
-  if (e.target.id === 'linkForm' && u) {
-    const months = Number($('#lMonths').value) || 1;
-    return act(async () => { const k = await api.makeLink(u.id, months); navigator.clipboard?.writeText(k.url).catch(() => {}); }, t().t_link);
-  }
-  if (e.target.id === 'noteForm' && u) return act(() => api.updateUser(u.id, { admin_note: $('#aNote').value }), t().t_saved);
-  if (e.target.id === 'infoForm' && u) return act(() => api.updateUser(u.id, { full_name: $('#eName').value.trim(), business_name: $('#eBiz').value.trim(), phone: $('#ePhone').value.trim(), city: $('#eCity').value.trim() }), t().t_saved);
-  if (e.target.id === 'emailForm' && u) { const email = $('#eEmail').value.trim().toLowerCase(); return act(async () => { await api.admin({ action: 'set_email', user_id: u.id, email }); Object.assign(u, { email, email_confirmed: true }); }, t().t_email); }
-  if (e.target.id === 'passForm' && u) { const password = $('#ePass').value; if (password.length < 8) return toast(t().t_short); return act(async () => { await api.admin({ action: 'set_password', user_id: u.id, password }); $('#ePass').value = ''; }, t().t_pass); }
-  if (e.target.id === 'brandAdd') { const k = brandKey($('#brNew').value); if (k) { S.data.brands = S.data.brands || []; if (!MAKES.includes(k) && !S.data.brands.some((b) => b.make === k)) MAKES.push(k); render(); } return; }
-  if (e.target.id === 'cfgForm') { const vals = {}; e.target.querySelectorAll('[data-cfg]').forEach((i) => { vals[i.dataset.cfg] = i.value; }); return act(() => api.saveConfig(vals), t().t_saved); }
-  if (e.target.id === 'grantForm' && u) {
-    const f = $('#gFrom').value, to = $('#gTo').value;
-    const from = f ? new Date(f + 'T00:00:00') : new Date(), until = to ? new Date(to + 'T23:59:59') : null;
-    if (!until || !(until > from)) return toast(t().gBad);
-    return act(() => api.updateUser(u.id, { grant_package: $('#gPkg').value, grant_from: from.toISOString(), grant_until: until.toISOString() }), t().t_grant);
-  }
   if (e.target.id === 'mfaForm') return mfaVerify();
   if (e.target.id === 'loginForm') return login();
+  if (e.target.id === 'brandAdd') { const k = brandKey($('#brNew').value); if (k && !MAKES.includes(k) && !(S.data.brands || []).some((b) => b.make === k)) MAKES.push(k); return render(); }
+  if (e.target.id === 'cfgForm') { const vals = {}; e.target.querySelectorAll('[data-cfg]').forEach((i) => { vals[i.dataset.cfg] = i.value; }); return act(() => api.saveConfig(vals), w('t_saved')); }
+  const u = S.view === 'customer' && S.data.users.find((v) => v.id === S.sel); if (!u) return;
+  if (e.target.id === 'payForm') {
+    const amount = Number($('#pAmount').value), months = Math.max(1, Math.min(24, Math.round(Number($('#pMonths').value) || 1))), method = $('#pMethod').value;
+    if (!(amount >= 0)) return;
+    const paidOn = $('#pDate').value ? new Date($('#pDate').value + 'T12:00:00') : new Date();
+    const cur = Date.parse(u.paid_until || 0) || 0, from = new Date(Math.max(cur, +paidOn)), until = new Date(from); until.setMonth(until.getMonth() + months);
+    return act(async () => {
+      await api.addPayment({ user_id: u.id, amount, currency: 'ILS', method, months, note: $('#pNote').value.trim() || null, doc_number: $('#pDoc').value.trim() || null, created_at: paidOn.toISOString(), period_from: from.toISOString(), period_until: until.toISOString(), package: u.package || 'basic' });
+      await api.updateUser(u.id, { sub_status: 'active', paid_until: until.toISOString() });
+    }, w('t_paid'));
+  }
+  if (e.target.id === 'datesForm') { const tr = $('#dTrial').value, pd = $('#dPaid').value; return act(() => api.updateUser(u.id, { sub_status: $('#dSt').value, trial_until: tr ? new Date(tr + 'T23:59:59').toISOString() : null, paid_until: pd ? new Date(pd + 'T23:59:59').toISOString() : null }), w('t_saved')); }
+  if (e.target.id === 'linkForm') { const months = Number($('#lMonths').value) || 1; return act(async () => { const k = await api.makeLink(u.id, months); navigator.clipboard?.writeText(k.url).catch(() => {}); }, w('t_link')); }
+  if (e.target.id === 'noteAdd') { const body = $('#nBody').value.trim(); if (!body) return; return act(() => api.addNote(u.id, body), w('t_note')); }
+  if (e.target.id === 'pinForm') return act(() => api.updateUser(u.id, { admin_note: $('#aNote').value.trim() || null }), w('t_saved'));
+  if (e.target.id === 'infoForm') return act(() => api.updateUser(u.id, { full_name: $('#eName').value.trim(), business_name: $('#eBiz').value.trim(), business_type: $('#eType').value, business_id: $('#eBizId').value.trim() || null, phone: $('#ePhone').value.trim(), city: $('#eCity').value.trim(), address: $('#eAddr').value.trim() || null, lang: $('#eLang').value }), w('t_saved'));
+  if (e.target.id === 'emailForm') { const email = $('#eEmail').value.trim().toLowerCase(); return act(async () => { await api.admin({ action: 'set_email', user_id: u.id, email }); Object.assign(u, { email, email_confirmed: true }); }, w('t_email')); }
+  if (e.target.id === 'passForm') { const password = $('#ePass').value; if (password.length < 8) return toast(w('t_short')); return act(() => api.admin({ action: 'set_password', user_id: u.id, password }), w('t_pass')); }
+  if (e.target.id === 'aiForm') { const v = $('#aiLim').value.trim(); const n = v === '' ? null : Math.max(0, Math.min(5000, Math.round(Number(v)))); if (v !== '' && !Number.isFinite(n)) return; return act(() => api.updateUser(u.id, { ai_limit: n }), w('t_saved')); }
+  if (e.target.id === 'grantForm') {
+    const f = $('#gFrom').value, to = $('#gTo').value, from = f ? new Date(f + 'T00:00:00') : new Date(), until = to ? new Date(to + 'T23:59:59') : null;
+    if (!until || !(until > from)) return toast(w('gBad'));
+    return act(() => api.updateUser(u.id, { grant_package: $('#gPkg').value, grant_from: from.toISOString(), grant_until: until.toISOString() }), w('t_grant'));
+  }
 });
 $('#logout').addEventListener('click', async () => { if (sb) await sb.auth.signOut(); location.reload(); });
+$('#reload').addEventListener('click', () => act(async () => { S.data = await api.load(); await loadYesh().catch(() => {}); }, ''));
 
 // ---------- start ----------
-async function loadYesh() {
-  if (!LIVE) { S.yesh = t().yeshDemo; return; }
-  const { data } = await sb.from('sync_state').select('*').eq('name', 'yesh').maybeSingle();
-  S.yesh = data?.last_ok ? ago(data.last_ok) : '';
-}
+async function loadYesh() { const { data } = await sb.from('sync_state').select('*').eq('name', 'yesh').maybeSingle(); S.yesh = data?.last_ok ? ago(data.last_ok) : ''; }
 async function enter() {
   $('#loginView').classList.add('hidden'); $('#mfaView').classList.add('hidden'); $('#app').classList.remove('hidden');
-  if (LIVE) watchIdle();
+  $('#view').innerHTML = `<p class="empty">${esc(w('loading'))}</p>`;
+  watchIdle();
+  const { data: s } = await sb.auth.getSession(); S.me = s.session?.user?.email || '';
   S.data = await api.load(); await loadYesh().catch(() => {}); render();
 }
 async function login() {
-  const x = t(); $('#lErr').textContent = '';
+  $('#lErr').textContent = '';
   const { data, error } = await sb.auth.signInWithPassword({ email: $('#lEmail').value.trim(), password: $('#lPass').value });
-  if (error) { $('#lErr').textContent = x.badLogin; return; }
+  if (error) { $('#lErr').textContent = w('badLogin'); return; }
   const { data: me } = await sb.from('profiles').select('role').eq('id', data.user.id).single();
-  if (me?.role !== 'admin') { await sb.auth.signOut(); $('#lErr').textContent = x.notAdmin; return; }
+  if (me?.role !== 'admin') { await sb.auth.signOut(); $('#lErr').textContent = w('notAdmin'); return; }
   $('#lPass').value = '';
-  mfaStep().catch(() => toast(x.t_err));
+  mfaStep().catch(() => toast(w('t_err')));
 }
 // Second step: a 6-digit code from an authenticator app (Supabase TOTP). Admin data opens only after it.
 let mfa = null;
 async function mfaStep() {
-  const x = t();
   const { data: lvl } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (lvl?.currentLevel === 'aal2') return enter().catch(() => toast(x.t_err));
+  if (lvl?.currentLevel === 'aal2') return enter().catch(() => toast(w('t_err')));
   const { data: f } = await sb.auth.mfa.listFactors();
-  let factor = (f?.totp || []).find((v) => v.status === 'verified');
+  const factor = (f?.totp || []).find((v) => v.status === 'verified');
   $('#loginView').classList.add('hidden'); $('#mfaView').classList.remove('hidden');
-  $('#m-title').textContent = x.mfaTitle; $('#m-code').textContent = x.mfaCode; $('#m-btn').textContent = x.mfaBtn; $('#mErr').textContent = '';
-  if (factor) { mfa = { id: factor.id }; $('#m-help').textContent = x.mfaAsk; $('#m-qr').classList.add('hidden'); $('#m-secret').classList.add('hidden'); }
+  $('#m-title').textContent = w('mfaTitle'); $('#m-code').textContent = w('mfaCode'); $('#m-btn').textContent = w('mfaBtn'); $('#mErr').textContent = '';
+  if (factor) { mfa = { id: factor.id }; $('#m-help').textContent = w('mfaAsk'); $('#m-qr').classList.add('hidden'); $('#m-secret').classList.add('hidden'); }
   else {
     for (const old of f?.all || []) if (old.status !== 'verified') await sb.auth.mfa.unenroll({ factorId: old.id }).catch(() => {});
     const { data: en, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Haskia admin', issuer: 'Haskia Car AI' });
     if (error) throw error;
     mfa = { id: en.id };
-    $('#m-help').textContent = x.mfaNew; $('#m-qrimg').src = en.totp.qr_code; $('#m-qr').classList.remove('hidden');
+    $('#m-help').textContent = w('mfaNew'); $('#m-qrimg').src = en.totp.qr_code; $('#m-qr').classList.remove('hidden');
     $('#m-secret').textContent = en.totp.secret; $('#m-secret').classList.remove('hidden');
   }
   $('#mCode').value = ''; $('#mCode').focus();
 }
 async function mfaVerify() {
-  const x = t(), code = $('#mCode').value.replace(/\D/g, '');
+  const code = $('#mCode').value.replace(/\D/g, '');
   const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: mfa.id, code });
-  if (error) { $('#mErr').textContent = x.mfaBad; return; }
+  if (error) { $('#mErr').textContent = w('mfaBad'); return; }
   $('#mfaView').classList.add('hidden');
-  enter().catch(() => toast(x.t_err));
+  enter().catch(() => toast(w('t_err')));
 }
 // Signs out after 30 minutes without a click or key press.
 let idle;
@@ -645,11 +747,8 @@ function watchIdle() {
   ['click', 'keydown', 'pointermove', 'touchstart'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
   reset();
 }
-function start(saved) {
-  Object.assign(S, saved || {});
+function start() {
   renderStatic();
-  if (!LIVE) { $('#demoChip').classList.remove('hidden'); enter(); return; }
-  $('#logout').classList.remove('hidden');
   const s = document.createElement('script');
   s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js';
   s.onload = async () => {
@@ -657,11 +756,11 @@ function start(saved) {
     const { data } = await sb.auth.getSession();
     if (data.session) { const { data: me } = await sb.from('profiles').select('role').eq('id', data.session.user.id).single(); if (me?.role === 'admin') return mfaStep().catch(() => $('#loginView').classList.remove('hidden')); }
     $('#loginView').classList.remove('hidden');
-    try { if (sessionStorage.getItem('haskia.idle')) { sessionStorage.removeItem('haskia.idle'); $('#lErr').textContent = t().idleOut; } } catch {}
+    try { if (sessionStorage.getItem('haskia.idle')) { sessionStorage.removeItem('haskia.idle'); $('#lErr').textContent = w('idleOut'); } } catch {}
   };
   document.head.appendChild(s);
 }
-window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+start();
 }
 </script>
 </body>
