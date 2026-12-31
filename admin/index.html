@@ -325,8 +325,7 @@ const api = {
   },
   async admin(body) { const { data, error } = await sb.functions.invoke('admin-api', { body }); if (error || !data?.ok) throw error || new Error(data?.error || 'failed'); },
   async saveBrand(make, file) {
-    const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-    const path = `${make}.${ext}`;
+    const path = `${make}.png`; // fixed name the app looks for; the real image type is kept in contentType
     const { error } = await sb.storage.from('brand-logos').upload(path, file, { upsert: true, contentType: file.type, cacheControl: '3600' });
     if (error) throw error;
     const url = sb.storage.from('brand-logos').getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
@@ -495,9 +494,10 @@ function renderDrawer() {
   <div class="sec"><h3>${esc(x.logins)}</h3>${lg.map((l) => `<div class="scan"><time>${esc(day(l.created_at))}</time><span>${esc(l.platform || '')} · ${esc(ago(l.created_at))}</span></div>`).join('') || `<p class="note">—</p>`}</div>`;
   if (!dr.classList.contains('open')) { dr.classList.add('open'); dr.setAttribute('aria-hidden', 'false'); $('#panel').scrollTop = 0; }
 }
-const MAKES = ['toyota', 'hyundai', 'kia', 'mazda', 'skoda', 'volkswagen', 'mitsubishi', 'suzuki', 'nissan', 'chevrolet', 'ford', 'honda', 'subaru', 'renault', 'dacia', 'peugeot', 'citroen', 'seat', 'cupra', 'audi', 'bmw', 'mercedes-benz', 'opel', 'fiat', 'alfa-romeo', 'jeep', 'volvo', 'lexus', 'mini', 'land-rover', 'jaguar', 'porsche', 'tesla', 'isuzu', 'ssangyong', 'chery', 'geely', 'mg', 'byd', 'great-wall', 'haval', 'lynk-co', 'jaecoo', 'omoda', 'genesis'];
-const brandKey = (v) => String(v || '').toLowerCase().trim().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
-const brandName = (k) => k.split('-').map((w) => (w.length <= 3 && w !== 'kia' && w !== 'seat' ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1))).join(' ');
+const MAKES = ['toyota', 'hyundai', 'kia', 'mazda', 'skoda', 'volkswagen', 'mitsubishi', 'suzuki', 'nissan', 'chevrolet', 'ford', 'honda', 'subaru', 'renault', 'dacia', 'peugeot', 'citroen', 'seat', 'cupra', 'audi', 'bmw', 'mercedesbenz', 'opel', 'fiat', 'alfaromeo', 'jeep', 'volvo', 'lexus', 'mini', 'landrover', 'jaguar', 'porsche', 'polestar', 'tesla', 'isuzu', 'daihatsu', 'ssangyong', 'chery', 'geely', 'mg', 'byd', 'greatwall', 'haval', 'lynkco', 'jaecoo', 'omoda', 'genesis'];
+const NAMES = { mercedesbenz: 'Mercedes-Benz', alfaromeo: 'Alfa Romeo', landrover: 'Land Rover', greatwall: 'Great Wall', lynkco: 'Lynk & Co', ssangyong: 'SsangYong', bmw: 'BMW', mg: 'MG', byd: 'BYD' };
+const brandKey = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 40);
+const brandName = (k) => NAMES[k] || k[0].toUpperCase() + k.slice(1);
 function renderBrands() {
   const x = t(), have = Object.fromEntries((S.data.brands || []).map((b) => [b.make, b.url]));
   const keys = [...new Set([...MAKES, ...Object.keys(have)])];
